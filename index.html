@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a3a2d">
+<meta name="description" content="Fazlani-System business tools">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fazlani Tools">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Fazlani-System · Tools</title>
+<style>
+  :root { --em: #0f5c47; --ink: #05211a; --gold: #e3b84f; --gold2: #f6dc8d; --txt: #eaf5f0; --mut: #9bbdb0; --glass: rgba(255,255,255,.07); --line: rgba(255,255,255,.14); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "Segoe UI", Inter, Roboto, system-ui, sans-serif; color: var(--txt); background: var(--ink); overflow-x: hidden; }
+  .bg { position: fixed; inset: 0; z-index: -1; background: radial-gradient(1000px 600px at 12% -10%, #14795d55, transparent 60%), radial-gradient(900px 600px at 100% 110%, #e3b84f2a, transparent 60%), linear-gradient(160deg, #06271f, #031712); }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; animation: float 14s ease-in-out infinite; }
+  .bg i:nth-child(1) { width: 340px; height: 340px; background: #129a76; left: -80px; top: 18%; }
+  .bg i:nth-child(2) { width: 280px; height: 280px; background: #b8892a; right: -60px; top: 55%; animation-delay: -6s; }
+  @keyframes float { 50% { transform: translate(30px, -40px) scale(1.08); } }
+  @keyframes up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
+  .top { padding-top: calc(10px + env(safe-area-inset-top)); padding-left: calc(18px + env(safe-area-inset-left)); padding-right: calc(18px + env(safe-area-inset-right)); }
+  .wrap { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  button { font: inherit; cursor: pointer; border: 0; color: inherit; }
+
+  #gate { min-height: 100%; display: grid; grid-template-columns: 1.1fr 1fr; }
+  .hero { padding: 6vw 5vw; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .14em; font-size: 12px; text-transform: uppercase; color: var(--gold2); }
+  .logo b { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--gold), #b88a25); display: grid; place-items: center; color: #3a2a00; font-size: 16px; letter-spacing: 0; }
+  .hero h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { color: var(--mut); max-width: 460px; line-height: 1.7; font-size: 16px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 9px; } .pills span { padding: 8px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+  .side { display: grid; place-items: center; padding: 24px; }
+  .card { width: 100%; max-width: 410px; padding: 30px 26px; border-radius: 24px; background: linear-gradient(160deg, rgba(255,255,255,.12), rgba(255,255,255,.05)); border: 1px solid var(--line); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 40px 80px rgba(0,0,0,.45); animation: up .6s both; }
+  .card h2 { font-size: 24px; margin-bottom: 4px; } .card .sub { color: var(--mut); font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
+  label { display: block; font-size: 12.5px; font-weight: 700; margin: 14px 0 6px; color: var(--mut); letter-spacing: .03em; }
+  input { width: 100%; padding: 13px 14px; font-size: 16px; color: #fff; background: rgba(0,0,0,.28); border: 1.5px solid var(--line); border-radius: 12px; outline: none; transition: .2s; }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px #e3b84f22; }
+  .main { width: 100%; margin-top: 20px; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px; color: #3a2a00; background: linear-gradient(135deg, var(--gold2), var(--gold)); box-shadow: 0 10px 26px #e3b84f40; transition: .2s; }
+  .main:hover { transform: translateY(-2px); } .main:disabled { opacity: .6; transform: none; }
+  .sw { text-align: center; font-size: 14px; margin-top: 16px; color: var(--mut); }
+  .lnk { background: none; color: var(--gold2); font-weight: 700; text-decoration: underline; }
+  #msg { margin-top: 14px; font-size: 13.5px; line-height: 1.6; font-weight: 600; } #msg.bad { color: #ff9b8f; } #msg.ok { color: #7fe6b8; }
+  #wait { text-align: center; padding: 10px 0; } #wait .big { font-size: 48px; margin-bottom: 12px; } #wait p { line-height: 1.7; font-weight: 600; font-size: 14.5px; }
+  #wait .row { margin-top: 18px; display: flex; gap: 18px; justify-content: center; }
+
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 18px; background: rgba(4,24,19,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+  .top .logo { margin-right: auto; } .who { color: var(--mut); font-size: 12.5px; font-weight: 600; max-width: 28vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pill { padding: 7px 14px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); font-size: 13px; font-weight: 700; transition: .2s; }
+  .pill:hover { background: rgba(255,255,255,.14); } .pill.gold { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: #3a2a00; border: 0; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px #e3b84f30; } }
+
+  #dash { min-height: 100%; } .wrap { max-width: 1060px; margin: 0 auto; padding: 38px 20px 60px; }
+  .wrap h1 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: -.02em; animation: up .5s both; } .wrap h1 em { font-style: normal; color: var(--gold2); }
+  .wrap .lead { color: var(--mut); margin: 8px 0 28px; animation: up .5s .08s both; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+  .tcard { position: relative; text-align: left; padding: 22px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,.11), rgba(255,255,255,.04)); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; min-height: 190px; transition: .25s; animation: up .55s both; overflow: hidden; }
+  .tcard::after { content: ""; position: absolute; inset: 0; background: radial-gradient(260px 120px at 100% 0, #e3b84f26, transparent); opacity: 0; transition: .25s; pointer-events: none; }
+  .tcard:hover { transform: translateY(-6px); border-color: #e3b84f88; box-shadow: 0 24px 50px rgba(0,0,0,.4); } .tcard:hover::after { opacity: 1; }
+  .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: linear-gradient(135deg, #17846a, #0c4a3a); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 8px 18px rgba(0,0,0,.3); }
+  .tcard h3 { font-size: 19px; } .tcard p { color: var(--mut); font-size: 13.5px; line-height: 1.55; flex: 1; }
+  .foot { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .ver { padding: 4px 10px; border-radius: 999px; background: #17846a55; color: #9ff0d0; } .go { color: var(--gold2); }
+  .tcard.locked { background: rgba(255,255,255,.035); } .tcard.locked .ico { background: rgba(255,255,255,.08); filter: grayscale(1); opacity: .6; }
+  .tcard.locked h3, .tcard.locked p { opacity: .5; } .tcard.locked:hover { transform: none; border-color: var(--line); box-shadow: none; } .tcard.locked::after { display: none; }
+  .tcard.locked .foot { color: var(--mut); } .lockbadge { position: absolute; top: 16px; right: 16px; font-size: 18px; opacity: .8; }
+  .empty { margin-top: 22px; padding: 16px 18px; border-radius: 14px; background: #e3b84f18; border: 1px solid #e3b84f55; color: var(--gold2); font-weight: 600; line-height: 1.6; }
+
+  #tool { height: 100%; display: flex; flex-direction: column; } #frames { flex: 1 1 auto; position: relative; background: #fff; }
+  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+  #spin { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--ink); }
+  #spin div { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #ffffff22; border-top-color: var(--gold); animation: spin .8s linear infinite; }
+  .switch { position: relative; } .menu { position: absolute; top: 120%; left: 0; min-width: 230px; padding: 6px; border-radius: 14px; background: #0b2f26; border: 1px solid var(--line); box-shadow: 0 20px 40px rgba(0,0,0,.5); z-index: 30; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: none; text-align: left; font-weight: 600; font-size: 14px; }
+  .menu button:hover:not(:disabled) { background: rgba(255,255,255,.1); } .menu button:disabled { opacity: .4; cursor: not-allowed; } .menu button.on { color: var(--gold2); }
+  #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 99; padding: 11px 18px; border-radius: 12px; background: #fff; color: #05211a; font-weight: 700; font-size: 13.5px; box-shadow: 0 14px 34px rgba(0,0,0,.4); max-width: 90vw; }
+  @media (max-width: 860px) { #gate { grid-template-columns: 1fr; } .hero { padding: 36px 24px 6px; gap: 14px; } .hero p, .pills { display: none; } .who { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i></div>
+
+<div id="gate">
+  <div class="hero">
+    <div class="logo"><b>F</b> Fazlani-System</div>
+    <h1>Your business tools,<br><em>one secure place.</em></h1>
+    <p>Sign in to open the tools your account has been approved for. Updates arrive automatically, no files to download.</p>
+    <div class="pills"><span>🔐 Private access</span><span>⚡ Always up to date</span><span>📴 Works offline</span></div>
+  </div>
+  <div class="side"><div class="card">
+    <h2 id="title">Sign in</h2><p class="sub" id="sub"></p>
+    <div id="form">
+      <div id="nameRow" hidden><label for="name">FULL NAME</label><input id="name" type="text" autocomplete="name"></div>
+      <label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="pass">PASSWORD</label><input id="pass" type="password" autocomplete="current-password">
+      <button class="main" id="go" type="button">Sign in</button>
+      <p class="sw"><span id="swText">New here?</span> <button class="lnk" id="sw" type="button">Create an account</button></p>
+    </div>
+    <div id="wait" hidden><div class="big" id="wIcon"></div><p id="wText"></p>
+      <div class="row"><button class="lnk" id="again" type="button">Check again</button><button class="lnk" id="out1" type="button">Sign out</button></div></div>
+    <div id="msg" role="alert"></div>
+  </div></div>
+</div>
+
+<div id="dash" hidden>
+  <div class="top"><div class="logo"><b>F</b> Fazlani-System</div><span class="who" id="who1"></span><button class="pill" id="out2" type="button">Sign out</button></div>
+  <div class="wrap"><h1 id="hello"></h1><p class="lead">Pick a tool to get started.</p><div class="grid" id="grid"></div><div id="note"></div></div>
+</div>
+
+<div id="tool" hidden>
+  <div class="top" id="tbar"></div>
+  <div id="frames"><div id="spin"><div></div></div></div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+/* ====== OWNER: put your Supabase project details here (Supabase > Project Settings > API) ====== */
+const CFG = { url: "https://aoiduhzwvooclpxsvkdw.supabase.co", key: "sb_publishable_cLdV4yHpQX2MmJxSbLPqFg_iOv8Y-xW", offlineDays: 30 };
+/* ================================================================================================ */
+
+const $ = id => document.getElementById(id);
+const KS = 'fzl_session', KD = 'fzl_device';
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+let S = null, mode = 'in', timer = null, poll = null, busy = false, tools = [], cur = null, offline = false, name = '';
+const frames = {}, vers = {}, upd = {};
+
+const device = () => { let d = ls.get(KD); if (!d || d.length < 16) { d = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); ls.set(KD, d); } return d; };
+function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
+let tt; function toast(t) { const m = $('toast'); m.textContent = t; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => m.hidden = true, 3200); }
+
+async function api(path, o) {
+  o = o || {}; let r;
+  try { r = await fetch(CFG.url + path, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (o.token || CFG.key) }, body: JSON.stringify(o.body || {}) }); }
+  catch (e) { const x = new Error('No internet connection'); x.net = true; throw x; }
+  const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) { const x = new Error((d && (d.msg || d.message || d.error_description || d.error)) || ('Error ' + r.status)); x.status = r.status; throw x; }
+  return d;
+}
+function save(d) { S = { access: d.access_token, refresh: d.refresh_token, exp: Math.floor(Date.now() / 1000) + (d.expires_in || 3600), email: (d.user && d.user.email) || (S && S.email) || '' }; ls.set(KS, JSON.stringify(S)); }
+function clear() { S = null; ls.set(KS, null); }
+async function rpc(n, a) {
+  if (!S) throw new Error('Please sign in');
+  if (S.exp - Date.now() / 1000 < 90) { try { save(await api('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: S.refresh } })); } catch (e) { if (e.net) throw e; clear(); throw new Error('Please sign in'); } }
+  try { return await api('/rest/v1/rpc/' + n, { token: S.access, body: a || {} }); }
+  catch (e) { if (e.status === 401) { clear(); throw new Error('Please sign in'); } throw e; }
+}
+
+const idb = () => new Promise((res, rej) => { const q = indexedDB.open('fzl2', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+async function cget(k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } }
+async function cset(k, v) { try { const db = await idb(); const s = db.transaction('kv', 'readwrite').objectStore('kv'); v === null ? s.delete(k) : s.put(v, k); } catch (e) {} }
+async function cwipe() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').clear(); } catch (e) {} }
+
+function view(v) { ['gate', 'dash', 'tool'].forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); }
+function msg(t, k) { $('msg').textContent = t || ''; $('msg').className = k || ''; }
+function showForm() { view('gate'); clearInterval(timer); $('form').hidden = false; $('wait').hidden = true; setMode(mode); }
+function showWait(icon, text, keep) {
+  view('gate'); $('form').hidden = true; $('wait').hidden = false; $('title').textContent = 'One moment'; $('sub').textContent = '';
+  $('wIcon').textContent = icon; $('wText').textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
+}
+function setMode(m) {
+  mode = m; const up = m === 'up';
+  $('title').textContent = up ? 'Create your account' : 'Welcome back';
+  $('sub').textContent = up ? 'The owner will approve your account and choose which tools you can use.' : 'Sign in to open your tools.';
+  $('nameRow').hidden = !up; $('go').textContent = up ? 'Create account' : 'Sign in';
+  $('swText').textContent = up ? 'Already have an account?' : 'New here?'; $('sw').textContent = up ? 'Sign in' : 'Create an account';
+  $('pass').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
+}
+
+function renderDash() {
+  const first = (name || (S ? S.email.split('@')[0] : '')).split(' ')[0];
+  $('hello').textContent = ''; $('hello').append('Welcome, ', Object.assign(el('em'), { textContent: first }));
+  $('who1').textContent = (offline ? '📴 Offline · ' : '') + (S ? S.email : '');
+  const g = $('grid'); g.textContent = '';
+  tools.forEach((t, i) => {
+    const ok = t.allowed && t.version, c = el('button', 'tcard' + (t.allowed ? '' : ' locked')); c.style.animationDelay = i * 70 + 'ms';
+    if (!t.allowed) c.appendChild(el('span', 'lockbadge', '🔒'));
+    c.appendChild(el('div', 'ico', t.icon || '🧰')); c.appendChild(el('h3', '', t.name)); c.appendChild(el('p', '', t.description || ''));
+    const f = el('div', 'foot');
+    if (!t.allowed) f.appendChild(el('span', '', 'Locked · ask the owner for access'));
+    else if (!t.version) f.appendChild(el('span', '', 'Coming soon'));
+    else { f.appendChild(el('span', 'ver', 'v' + t.version)); f.appendChild(el('span', 'go', 'Open →')); }
+    c.appendChild(f);
+    c.onclick = () => ok ? openTool(t.id) : toast(t.allowed ? t.name + ' is not published yet.' : t.name + ' is locked. Ask the owner to unlock it.');
+    g.appendChild(c);
+  });
+  $('note').textContent = '';
+  if (!tools.some(t => t.allowed)) $('note').appendChild(el('div', 'empty', 'No tools are unlocked for your account yet. The owner will unlock them for you soon.'));
+}
+
+function renderBar() {
+  const b = $('tbar'); b.textContent = ''; const t = tools.find(x => x.id === cur); if (!t) return;
+  if (tools.length > 1) { const back = el('button', 'pill', '← All tools'); back.onclick = () => { cur = null; renderDash(); view('dash'); }; b.appendChild(back); }
+  const sw = el('div', 'switch'), cb = el('button', 'pill', t.icon + ' ' + t.name + ' ▾'), menu = el('div', 'menu'); menu.hidden = true;
+  tools.forEach(x => { const m = el('button', x.id === cur ? 'on' : '', (x.allowed ? x.icon : '🔒') + '  ' + x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
+  cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
+  const sp = el('span', 'who', (offline ? '📴 Offline · ' : '') + (vers[cur] ? 'v' + vers[cur] : '')); sp.style.marginRight = 'auto'; b.appendChild(sp);
+  if (upd[cur]) { const u = el('button', 'pill gold', '⬆ New version – update'); u.onclick = () => reloadTool(cur); b.appendChild(u); }
+  const o = el('button', 'pill', 'Sign out'); o.onclick = signOut; b.appendChild(o);
+}
+document.addEventListener('click', () => { const m = document.querySelector('.menu'); if (m) m.hidden = true; });
+async function getApp(t) {
+  const a = await cget('app:' + t.id), fresh = a && a.email === S.email;
+  if (offline) { if (fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) return a; throw new Error('No offline copy of ' + t.name); }
+  if (fresh && a.version === t.version) { a.ts = Date.now(); cset('app:' + t.id, a); return a; }
+  const d = await rpc('get_app', { p_device: device(), p_tool: t.id });
+  const app = { version: d.version, label: d.label, html: d.html, email: S.email, ts: Date.now() }; await cset('app:' + t.id, app); return app;
+}
+async function openTool(id) {
+  const t = tools.find(x => x.id === id); if (!t || !t.allowed) return;
+  cur = id; view('tool'); renderBar();
+  if (!frames[id]) {
+    $('spin').hidden = false;
+    try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.srcdoc = app.html; renderBar(); }
+    catch (e) { toast(e.message); cur = null; renderDash(); view('dash'); return; }
+  }
+  Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true;
+}
+function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete vers[id]; delete upd[id]; cset('app:' + id, null); }
+function reloadTool(id) { dropTool(id); openTool(id); }
+
+async function setTools(list) { tools = list; await cset('tools', { email: S.email, list, name, ts: Date.now() }); }
+async function check() {
+  if (busy) return; busy = true;
+  try {
+    if (!S) { showForm(); return; }
+    let c;
+    try { c = await rpc('check_access', { p_device: device() }); offline = false; }
+    catch (e) {
+      if (e.net) {
+        const a = await cget('tools');
+        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = a.list; name = a.name || ''; start(); return; }
+        showWait('📡', 'No internet and no recent offline copy. Connect once and press "Check again".', false); return;
+      }
+      if (/Please sign in/.test(e.message)) { showForm(); return; }
+      throw e;
+    }
+    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); start(); }
+    else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
+    else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
+    else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
+  } catch (e) { showWait('⚠️', e.message, false); }
+  finally { busy = false; }
+}
+function start() {
+  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000);
+  const ok = tools.filter(t => t.allowed && t.version);
+  if (tools.length === 1 && ok.length === 1) openTool(ok[0].id); else { renderDash(); view('dash'); }
+}
+async function recheck() {
+  if (!S || offline || !$('gate').hidden) return;
+  try {
+    const c = await rpc('check_access', { p_device: device() });
+    if (c.state !== 'ok') { await cwipe(); location.reload(); return; }
+    const nt = await rpc('my_tools', { p_device: device() }); let kicked = false;
+    nt.forEach(n => {
+      if (!n.allowed && (frames[n.id] || cur === n.id)) { dropTool(n.id); if (cur === n.id) { cur = null; kicked = true; } }
+      if (n.allowed && vers[n.id] && n.version && n.version !== vers[n.id]) upd[n.id] = true;
+    });
+    await setTools(nt); renderDash();
+    if (kicked) { view('dash'); toast('Access to that tool was removed by the owner.'); } else if (cur) renderBar();
+  } catch (e) { /* offline: keep working */ }
+}
+async function submit() {
+  if (busy) return;
+  const email = $('email').value.trim(), pass = $('pass').value, nm = $('name').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.', 'bad');
+  if (pass.length < 6) return msg('Password must be at least 6 characters.', 'bad');
+  if (mode === 'up' && !nm) return msg('Enter your full name.', 'bad');
+  const btn = $('go'); btn.disabled = true; msg(mode === 'up' ? 'Creating your account…' : 'Signing in…');
+  try {
+    if (mode === 'up') {
+      const d = await api('/auth/v1/signup', { body: { email, password: pass, data: { full_name: nm } } });
+      if (d && d.access_token) save(d); else { msg('Account created. Confirm the link sent to your email, then sign in.', 'ok'); setMode('in'); return; }
+    } else save(await api('/auth/v1/token?grant_type=password', { body: { email, password: pass } }));
+    $('pass').value = ''; msg(''); await check();
+  } catch (e) { msg(/invalid login/i.test(e.message) ? 'Wrong email or password.' : e.message, 'bad'); }
+  finally { btn.disabled = false; }
+}
+async function signOut() { const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
+
+$('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
+$('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
+['email', 'pass', 'name'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+try { S = JSON.parse(ls.get(KS) || 'null'); } catch (e) { S = null; }
+if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
+</script>
+</body>
+</html>
