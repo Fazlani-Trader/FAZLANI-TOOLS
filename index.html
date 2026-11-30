@@ -84,6 +84,14 @@
   #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 99; padding: 11px 18px; border-radius: 12px; background: #fff; color: #05211a; font-weight: 700; font-size: 13.5px; box-shadow: 0 14px 34px rgba(0,0,0,.4); max-width: 90vw; }
   @media (max-width: 860px) { #gate { grid-template-columns: 1fr; } .hero { padding: 36px 24px 6px; gap: 14px; } .hero p, .pills { display: none; } .who { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  .dev { margin-top: 22px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04)); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-align: center; }
+  .dev .by { font-size: 12px; color: var(--mut); font-weight: 600; letter-spacing: .04em; } .dev .by b { color: var(--gold2); font-weight: 800; letter-spacing: .08em; }
+  .dev .btns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+  .dev a { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--txt); text-decoration: none; background: var(--glass); border: 1px solid var(--line); transition: .2s; }
+  .dev a:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); border-color: #e3b84f88; }
+  .dev a.wa { background: #1fa85a33; border-color: #25d36655; }
+  .wrap .dev { margin-top: 34px; }
 </style>
 </head>
 <body>
@@ -108,12 +116,13 @@
     <div id="wait" hidden><div class="big" id="wIcon"></div><p id="wText"></p>
       <div class="row"><button class="lnk" id="again" type="button">Check again</button><button class="lnk" id="out1" type="button">Sign out</button></div></div>
     <div id="msg" role="alert"></div>
+    <div class="dev"><div class="by">DEVELOPED BY: <b>SALMAN FAZLANI</b></div><div class="btns"><a href="tel:03213227468">📞 Call: 03213227468</a><a class="wa" href="https://wa.me/923213227468" target="_blank" rel="noopener">💬 WhatsApp: +923213227468</a></div></div>
   </div></div>
 </div>
 
 <div id="dash" hidden>
   <div class="top"><div class="logo"><b>F</b> Fazlani-System</div><span class="who" id="who1"></span><button class="pill" id="out2" type="button">Sign out</button></div>
-  <div class="wrap"><h1 id="hello"></h1><p class="lead">Pick a tool to get started.</p><div class="grid" id="grid"></div><div id="note"></div></div>
+  <div class="wrap"><h1 id="hello"></h1><p class="lead">Pick a tool to get started.</p><div class="grid" id="grid"></div><div id="note"></div><div class="dev"><div class="by">DEVELOPED BY: <b>SALMAN FAZLANI</b></div><div class="btns"><a href="tel:03213227468">📞 Call: 03213227468</a><a class="wa" href="https://wa.me/923213227468" target="_blank" rel="noopener">💬 WhatsApp: +923213227468</a></div></div></div>
 </div>
 
 <div id="tool" hidden>
@@ -293,6 +302,21 @@ $('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').oncli
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 try { S = JSON.parse(ls.get(KS) || 'null'); } catch (e) { S = null; }
 if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
+</script>
+<script>
+/* WhatsApp: mobile par seedha app khole (open-link prompt ke baghair), desktop par wa.me */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a.wa');
+  if (!a) return;
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+  e.preventDefault();
+  var fallback = 'https://wa.me/923213227468', t;
+  var cancel = function () { clearTimeout(t); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); }, { once: true });
+  window.addEventListener('pagehide', cancel, { once: true });
+  window.location.href = 'whatsapp://send?phone=923213227468';
+  t = setTimeout(function () { if (!document.hidden) window.location.href = fallback; }, 1800);
+});
 </script>
 </body>
 </html>
