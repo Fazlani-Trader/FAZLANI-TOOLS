@@ -187,7 +187,7 @@ function setMode(m) {
 function renderDash() {
   const first = (name || (S ? S.email.split('@')[0] : '')).split(' ')[0];
   $('hello').textContent = ''; $('hello').append('Welcome, ', Object.assign(el('em'), { textContent: first }));
-  $('who1').textContent = (offline ? '📴 Offline · ' : '') + (S ? S.email : '');
+  $('who1').textContent = (offline ? '📴 Offline · ' : '') + (S ? S.email : '') + (syncTxt ? ' · ' + syncTxt : '');
   const g = $('grid'); g.textContent = '';
   tools.forEach((t, i) => {
     const ok = t.allowed && t.version, c = el('button', 'tcard' + (t.allowed ? '' : ' locked')); c.style.animationDelay = i * 70 + 'ms';
@@ -211,7 +211,7 @@ function renderBar() {
   const sw = el('div', 'switch'), cb = el('button', 'pill', t.icon + ' ' + t.name + ' ▾'), menu = el('div', 'menu'); menu.hidden = true;
   tools.forEach(x => { const m = el('button', x.id === cur ? 'on' : '', (x.allowed ? x.icon : '🔒') + '  ' + x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
   cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
-  const sp = el('span', 'who', (offline ? '📴 Offline · ' : '') + (vers[cur] ? 'v' + vers[cur] : '')); sp.style.marginRight = 'auto'; b.appendChild(sp);
+  const sp = el('span', 'who', (offline ? '📴 Offline · ' : '') + (vers[cur] ? 'v' + vers[cur] : '') + (syncTxt ? ' · ' + syncTxt : '')); sp.style.marginRight = 'auto'; b.appendChild(sp);
   if (upd[cur]) { const u = el('button', 'pill gold', '⬆ New version – update'); u.onclick = () => reloadTool(cur); b.appendChild(u); }
   const o = el('button', 'pill', 'Sign out'); o.onclick = signOut; b.appendChild(o);
 }
@@ -252,7 +252,7 @@ async function check() {
       if (/Please sign in/.test(e.message)) { showForm(); return; }
       throw e;
     }
-    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); start(); }
+    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); if (!meta || meta.email !== S.email) metaLoad(); await syncSoon(8000); start(); }
     else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
     else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
     else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
@@ -260,7 +260,7 @@ async function check() {
   finally { busy = false; }
 }
 function start() {
-  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000);
+  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000);
   const ok = tools.filter(t => t.allowed && t.version);
   if (tools.length === 1 && ok.length === 1) openTool(ok[0].id); else { renderDash(); view('dash'); }
 }
@@ -278,6 +278,74 @@ async function recheck() {
     if (kicked) { view('dash'); toast('Access to that tool was removed by the owner.'); } else if (cur) renderBar();
   } catch (e) { /* offline: keep working */ }
 }
+/* ====== CLOUD SYNC: every tool's saved data (localStorage keys not starting with "fzl_") follows the user's account.
+   Works automatically for all current and future tools - no change needed inside the tools. ====== */
+const KM = 'fzl_syncmeta';
+let meta = null, syncing = false, syncTxt = '', syncWarned = false, syncTimer = null;
+const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; };
+const mine = k => !!k && k.indexOf('fzl_') !== 0;
+function metaLoad() {
+  try { meta = JSON.parse(ls.get(KM) || 'null'); } catch (e) { meta = null; }
+  if (!meta || meta.email !== (S && S.email)) {
+    if (meta && meta.h) Object.keys(meta.h).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); /* another account signed in here: remove the previous account's synced data */
+    meta = { email: S ? S.email : '', since: 0, init: 0, ts: {}, h: {}, pend: {} };
+  }
+}
+function metaSave() { ls.set(KM, JSON.stringify(meta)); }
+function localAll() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
+function detect() {
+  const loc = localAll(), now = Date.now();
+  Object.keys(loc).forEach(k => { const h = hsh(loc[k]); if (meta.h[k] !== h) { meta.h[k] = h; meta.ts[k] = now; meta.pend[k] = now; } });
+  Object.keys(meta.h).forEach(k => { if (!(k in loc)) { delete meta.h[k]; meta.ts[k] = now; meta.pend[k] = now; } });
+}
+function applyIn(items) {
+  let n = 0; const loc = localAll();
+  items.forEach(it => {
+    if (!mine(it.k) || (meta.ts[it.k] || 0) >= it.ts) return;
+    try {
+      if (it.del) { if (it.k in loc) { localStorage.removeItem(it.k); n++; } delete meta.h[it.k]; }
+      else if (loc[it.k] !== it.v) {
+        if (it.k in loc && !meta.h[it.k]) { try { localStorage.setItem('fzl_bak_' + it.k, loc[it.k]); } catch (e) {} } /* first sync on this device: keep a backup of what was here */
+        localStorage.setItem(it.k, it.v); meta.h[it.k] = hsh(it.v); n++;
+      } else meta.h[it.k] = hsh(it.v);
+    } catch (e) { return; }
+    meta.ts[it.k] = it.ts;
+  });
+  return n;
+}
+function paintSync() {
+  const a = $('who1'); if (a && S) a.textContent = (offline ? '📴 Offline · ' : '') + S.email + (syncTxt ? ' · ' + syncTxt : '');
+  const w = document.querySelector('#tbar .who'); if (w) w.textContent = (offline ? '📴 Offline · ' : '') + (cur && vers[cur] ? 'v' + vers[cur] : '') + (syncTxt ? ' · ' + syncTxt : '');
+}
+async function sync() {
+  if (!S || offline || syncing) return; syncing = true;
+  try {
+    if (!meta || meta.email !== S.email) metaLoad();
+    let r, changed = 0;
+    if (!meta.init) { r = await rpc('fzl_sync', { p_since: 0, p_items: [] }); applyIn(r.items || []); meta.since = r.now - 5000; meta.init = 1; metaSave(); }
+    detect();
+    const loc = localAll(), keys = Object.keys(meta.pend), batches = []; let cur_ = [], size = 0;
+    keys.forEach(k => { const it = k in loc ? { k, v: loc[k], ts: meta.pend[k] } : { k, del: true, ts: meta.pend[k] }; const sz = (it.v || '').length + 80; if (cur_.length && size + sz > 900000) { batches.push(cur_); cur_ = []; size = 0; } cur_.push(it); size += sz; });
+    if (cur_.length || !batches.length) batches.push(cur_);
+    for (const b of batches) {
+      r = await rpc('fzl_sync', { p_since: meta.since, p_items: b });
+      b.forEach(it => { if (meta.pend[it.k] === it.ts) delete meta.pend[it.k]; });
+      changed += applyIn(r.items || []); metaSave();
+    }
+    meta.since = r.now - 5000; metaSave();
+    syncTxt = '☁ ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); syncWarned = false;
+    if (changed && Object.keys(frames).length) toast('Data updated from your other device. Reopen the tool to see it.');
+  } catch (e) {
+    if (e.net) syncTxt = '☁ waiting for internet';
+    else if (/please sign in/i.test(e.message)) syncTxt = '';
+    else { syncTxt = '⚠ sync not working'; if (!syncWarned) { syncWarned = true; toast('Cloud sync problem: ' + e.message); } }
+  } finally { syncing = false; paintSync(); }
+}
+const syncSoon = ms => Promise.race([sync(), new Promise(r => setTimeout(r, ms))]);
+document.addEventListener('visibilitychange', () => sync());
+window.addEventListener('online', () => sync());
+window.addEventListener('pagehide', () => sync());
+
 async function submit() {
   if (busy) return;
   const email = $('email').value.trim(), pass = $('pass').value, nm = $('name').value.trim();
@@ -294,7 +362,7 @@ async function submit() {
   } catch (e) { msg(/invalid login/i.test(e.message) ? 'Wrong email or password.' : e.message, 'bad'); }
   finally { btn.disabled = false; }
 }
-async function signOut() { const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
+async function signOut() { try { await syncSoon(5000); } catch (e) {} const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
 
 $('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
 $('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
