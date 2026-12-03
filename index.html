@@ -92,6 +92,10 @@
   .dev a:hover { transform: translateY(-2px); background: rgba(255,255,255,.14); border-color: #e3b84f88; }
   .dev a.wa { background: #1fa85a33; border-color: #25d36655; }
   .wrap .dev { margin-top: 34px; }
+  .actbox { position: relative; margin: 0 0 22px; padding: 14px 40px 14px 16px; border-radius: 16px; background: #e3b84f14; border: 1px solid #e3b84f55; animation: up .5s both; }
+  .actbox .acth { font-weight: 800; color: var(--gold2); font-size: 14px; margin-bottom: 8px; }
+  .actbox .actr { font-size: 13px; line-height: 1.7; } .actbox .actr b { color: var(--gold2); } .actbox .actr.new { font-weight: 700; }
+  .actbox .x { position: absolute; top: 10px; right: 12px; background: none; color: var(--mut); font-size: 16px; }
 </style>
 </head>
 <body>
@@ -114,7 +118,7 @@
       <p class="sw"><span id="swText">New here?</span> <button class="lnk" id="sw" type="button">Create an account</button></p>
     </div>
     <div id="wait" hidden><div class="big" id="wIcon"></div><p id="wText"></p>
-      <div class="row"><button class="lnk" id="again" type="button">Check again</button><button class="lnk" id="out1" type="button">Sign out</button></div></div>
+      <div class="row"><button class="lnk" id="force" type="button" hidden>Continue here</button><button class="lnk" id="again" type="button">Check again</button><button class="lnk" id="out1" type="button">Sign out</button></div></div>
     <div id="msg" role="alert"></div>
     <div class="dev"><div class="by">DEVELOPED BY: <b>SALMAN FAZLANI</b></div><div class="btns"><a href="tel:03213227468">📞 Call: 03213227468</a><a class="wa" href="https://wa.me/923213227468" target="_blank" rel="noopener">💬 WhatsApp: +923213227468</a></div></div>
   </div></div>
@@ -122,7 +126,7 @@
 
 <div id="dash" hidden>
   <div class="top"><div class="logo"><b>F</b> Fazlani-System</div><span class="who" id="who1"></span><button class="pill" id="out2" type="button">Sign out</button></div>
-  <div class="wrap"><h1 id="hello"></h1><p class="lead">Pick a tool to get started.</p><div class="grid" id="grid"></div><div id="note"></div><div class="dev"><div class="by">DEVELOPED BY: <b>SALMAN FAZLANI</b></div><div class="btns"><a href="tel:03213227468">📞 Call: 03213227468</a><a class="wa" href="https://wa.me/923213227468" target="_blank" rel="noopener">💬 WhatsApp: +923213227468</a></div></div></div>
+  <div class="wrap"><h1 id="hello"></h1><p class="lead">Pick a tool to get started.</p><div id="act"></div><div class="grid" id="grid"></div><div id="note"></div><div class="dev"><div class="by">DEVELOPED BY: <b>SALMAN FAZLANI</b></div><div class="btns"><a href="tel:03213227468">📞 Call: 03213227468</a><a class="wa" href="https://wa.me/923213227468" target="_blank" rel="noopener">💬 WhatsApp: +923213227468</a></div></div></div>
 </div>
 
 <div id="tool" hidden>
@@ -173,7 +177,7 @@ function msg(t, k) { $('msg').textContent = t || ''; $('msg').className = k || '
 function showForm() { view('gate'); clearInterval(timer); $('form').hidden = false; $('wait').hidden = true; setMode(mode); }
 function showWait(icon, text, keep) {
   view('gate'); $('form').hidden = true; $('wait').hidden = false; $('title').textContent = 'One moment'; $('sub').textContent = '';
-  $('wIcon').textContent = icon; $('wText').textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
+  $('force').hidden = true; $('wIcon').textContent = icon; $('wText').textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
 }
 function setMode(m) {
   mode = m; const up = m === 'up';
@@ -201,7 +205,7 @@ function renderDash() {
     c.onclick = () => ok ? openTool(t.id) : toast(t.allowed ? t.name + ' is not published yet.' : t.name + ' is locked. Ask the owner to unlock it.');
     g.appendChild(c);
   });
-  $('note').textContent = '';
+  paintAct(); $('note').textContent = '';
   if (!tools.some(t => t.allowed)) $('note').appendChild(el('div', 'empty', 'No tools are unlocked for your account yet. The owner will unlock them for you soon.'));
 }
 
@@ -231,12 +235,13 @@ async function openTool(id) {
     try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.srcdoc = app.html; renderBar(); }
     catch (e) { toast(e.message); cur = null; renderDash(); view('dash'); return; }
   }
-  Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true;
+  Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true; hb();
 }
 function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete vers[id]; delete upd[id]; cset('app:' + id, null); }
 function reloadTool(id) { dropTool(id); openTool(id); }
 
-async function setTools(list) { tools = list; await cset('tools', { email: S.email, list, name, ts: Date.now() }); }
+const approved = l => (l || []).filter(t => t && t.allowed);   /* the client only ever sees tools the owner approved for them */
+async function setTools(list) { tools = approved(list); await cset('tools', { email: S.email, list: tools, name, ts: Date.now() }); }
 async function check() {
   if (busy) return; busy = true;
   try {
@@ -246,13 +251,13 @@ async function check() {
     catch (e) {
       if (e.net) {
         const a = await cget('tools');
-        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = a.list; name = a.name || ''; start(); return; }
+        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = approved(a.list); name = a.name || ''; start(); return; }
         showWait('📡', 'No internet and no recent offline copy. Connect once and press "Check again".', false); return;
       }
       if (/Please sign in/.test(e.message)) { showForm(); return; }
       throw e;
     }
-    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); if (!meta || meta.email !== S.email) metaLoad(); await syncSoon(8000); start(); }
+    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
     else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
     else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
     else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
@@ -260,9 +265,9 @@ async function check() {
   finally { busy = false; }
 }
 function start() {
-  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000);
+  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000); if (!hbTimer) hbTimer = setInterval(hb, 20000);
   const ok = tools.filter(t => t.allowed && t.version);
-  if (tools.length === 1 && ok.length === 1) openTool(ok[0].id); else { renderDash(); view('dash'); }
+  if (tools.length === 1 && ok.length === 1) { openTool(ok[0].id); const n = newOther()[0]; if (n) toast('🔔 ' + (n.edit_ts ? nm(n.edit_device, n.edit_label) + ' edited ' : nm(n.device, n.label) + ' opened ') + (n.tool_name || 'a tool') + ' · ' + when(n.edit_ts || n.ts)); } else { renderDash(); view('dash'); }
 }
 async function recheck() {
   if (!S || offline || !$('gate').hidden) return;
@@ -278,12 +283,18 @@ async function recheck() {
     if (kicked) { view('dash'); toast('Access to that tool was removed by the owner.'); } else if (cur) renderBar();
   } catch (e) { /* offline: keep working */ }
 }
-/* ====== CLOUD SYNC: every tool's saved data (localStorage keys not starting with "fzl_") follows the user's account.
-   Works automatically for all current and future tools - no change needed inside the tools. ====== */
+/* ====== CLOUD SYNC + ONE-DEVICE-AT-A-TIME + LAST-ACTIVITY NOTICE ======
+   Every tool's saved data (localStorage keys not starting with "fzl_") follows the user's account, for all current and future tools.
+   Only one device can be active per account; the other one is paused until it signs out (or takes over). ====== */
 const KM = 'fzl_syncmeta';
-let meta = null, syncing = false, syncTxt = '', syncWarned = false, syncTimer = null;
+let meta = null, syncing = false, syncTxt = '', syncWarned = false, syncTimer = null, hbTimer = null;
+let lockedOut = false, act = [], editTool = null, seenAt = +(ls.get('fzl_seen') || 0);
 const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; };
 const mine = k => !!k && k.indexOf('fzl_') !== 0;
+const devLabel = () => { const u = navigator.userAgent; if (/iPhone/i.test(u)) return 'iPhone'; if (/iPad/i.test(u)) return 'iPad'; if (/Android/i.test(u)) return /Mobile/i.test(u) ? 'Android phone' : 'Android tablet'; if (/Windows/i.test(u)) return 'Windows laptop/PC'; if (/Macintosh|Mac OS/i.test(u)) return 'Mac'; if (/Linux|CrOS/i.test(u)) return 'Linux laptop/PC'; return 'Other device'; };
+const when = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const ago = (b, n) => { const s = Math.max(0, Math.round((n - b) / 1000)); return s < 60 ? s + ' sec ago' : Math.round(s / 60) + ' min ago'; };
+
 function metaLoad() {
   try { meta = JSON.parse(ls.get(KM) || 'null'); } catch (e) { meta = null; }
   if (!meta || meta.email !== (S && S.email)) {
@@ -294,9 +305,10 @@ function metaLoad() {
 function metaSave() { ls.set(KM, JSON.stringify(meta)); }
 function localAll() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
 function detect() {
-  const loc = localAll(), now = Date.now();
-  Object.keys(loc).forEach(k => { const h = hsh(loc[k]); if (meta.h[k] !== h) { meta.h[k] = h; meta.ts[k] = now; meta.pend[k] = now; } });
-  Object.keys(meta.h).forEach(k => { if (!(k in loc)) { delete meta.h[k]; meta.ts[k] = now; meta.pend[k] = now; } });
+  const loc = localAll(), now = Date.now(); let n = 0;
+  Object.keys(loc).forEach(k => { const h = hsh(loc[k]); if (meta.h[k] !== h) { meta.h[k] = h; meta.ts[k] = now; meta.pend[k] = now; n++; } });
+  Object.keys(meta.h).forEach(k => { if (!(k in loc)) { delete meta.h[k]; meta.ts[k] = now; meta.pend[k] = now; n++; } });
+  return n;
 }
 function applyIn(items) {
   let n = 0; const loc = localAll();
@@ -305,30 +317,72 @@ function applyIn(items) {
     try {
       if (it.del) { if (it.k in loc) { localStorage.removeItem(it.k); n++; } delete meta.h[it.k]; }
       else if (loc[it.k] !== it.v) {
-        if (it.k in loc && !meta.h[it.k]) { try { localStorage.setItem('fzl_bak_' + it.k, loc[it.k]); } catch (e) {} } /* first sync on this device: keep a backup of what was here */
+        if (it.k in loc && (!meta.h[it.k] || meta.pend[it.k])) { try { localStorage.setItem('fzl_bak_' + it.k, loc[it.k]); } catch (e) {} } /* keep a backup of whatever is being replaced */
         localStorage.setItem(it.k, it.v); meta.h[it.k] = hsh(it.v); n++;
       } else meta.h[it.k] = hsh(it.v);
     } catch (e) { return; }
-    meta.ts[it.k] = it.ts;
+    meta.ts[it.k] = it.ts; delete meta.pend[it.k];
   });
   return n;
+}
+
+/* ---- one device at a time ---- */
+async function beat(force) {
+  if (!S || offline) return { ok: true, skip: true };
+  const tid = force ? null : (editTool != null ? editTool : (cur != null && !document.hidden ? cur : null));
+  const t = tid != null ? tools.find(x => x.id === tid) : null, ed = !force && editTool != null && !!t;
+  try {
+    const r = await rpc('fzl_beat', { p_device: device(), p_label: devLabel(), p_tool: t ? String(t.id) : null, p_tool_name: t ? t.name : null, p_edited: ed, p_force: !!force });
+    if (ed) editTool = null;
+    if (r && r.act) { act = r.act; paintAct(); }
+    if (r && r.ok) { lockedOut = false; ls.set('fzl_seen', String(Date.now())); }
+    return r || { ok: true };
+  } catch (e) { return { ok: true, err: e }; }   /* no internet or server not ready: never lock a client out because of that */
+}
+async function hb() { if (!S || offline || lockedOut || !meta) return; const r = await beat(false); if (r.ok === false) showLock(r); }
+function showLock(r) {
+  lockedOut = true; clearInterval(timer);
+  showWait('🔒', 'This account is open on ' + (r.label || 'another device') + (r.beat && r.now ? ' (active ' + ago(r.beat, r.now) + ')' : '') + '. Only one device can work at a time, so your data stays safe. Sign out there, or press the button below to continue here.', false);
+  $('force').hidden = false;
+}
+
+/* ---- "who worked on which tool" notice ---- */
+const nm = (d, l) => d === device() ? 'this device' : (l || 'another device');
+const isNew = a => (a.edit_ts && a.edit_device && a.edit_device !== device() && a.edit_ts > seenAt) || (a.ts && a.device && a.device !== device() && a.ts > seenAt);
+const newOther = () => act.filter(isNew);
+function paintAct() {
+  const box = $('act'); if (!box) return; box.textContent = '';
+  const list = act.slice().sort((a, b) => Math.max(b.ts || 0, b.edit_ts || 0) - Math.max(a.ts || 0, a.edit_ts || 0)).slice(0, 4);
+  if (!list.length) return;
+  const any = list.some(isNew), h = el('div', 'actbox');
+  h.appendChild(el('div', 'acth', any ? '🔔 Work was done on your other device' : '🕘 Recent activity'));
+  list.forEach(a => {
+    const p = [];
+    if (a.edit_ts) p.push('✏️ edited on ' + nm(a.edit_device, a.edit_label) + ', ' + when(a.edit_ts));
+    if (!a.edit_ts || (a.device !== a.edit_device && a.ts > a.edit_ts)) p.push('👁 opened on ' + nm(a.device, a.label) + ', ' + when(a.ts));
+    const r = el('div', 'actr' + (isNew(a) ? ' new' : '')); r.append(el('b', '', (a.tool_name || 'Tool') + ': '), document.createTextNode(p.join(' · ') + (isNew(a) ? '  🆕' : ''))); h.appendChild(r);
+  });
+  const x = el('button', 'x', '✕'); x.onclick = () => { seenAt = Date.now(); paintAct(); }; h.appendChild(x);
+  box.appendChild(h);
 }
 function paintSync() {
   const a = $('who1'); if (a && S) a.textContent = (offline ? '📴 Offline · ' : '') + S.email + (syncTxt ? ' · ' + syncTxt : '');
   const w = document.querySelector('#tbar .who'); if (w) w.textContent = (offline ? '📴 Offline · ' : '') + (cur && vers[cur] ? 'v' + vers[cur] : '') + (syncTxt ? ' · ' + syncTxt : '');
 }
+
+/* ---- sync ---- */
 async function sync() {
-  if (!S || offline || syncing) return; syncing = true;
+  if (!S || offline || syncing || lockedOut) return; syncing = true;
   try {
     if (!meta || meta.email !== S.email) metaLoad();
-    let r, changed = 0;
-    if (!meta.init) { r = await rpc('fzl_sync', { p_since: 0, p_items: [] }); applyIn(r.items || []); meta.since = r.now - 5000; meta.init = 1; metaSave(); }
-    detect();
-    const loc = localAll(), keys = Object.keys(meta.pend), batches = []; let cur_ = [], size = 0;
-    keys.forEach(k => { const it = k in loc ? { k, v: loc[k], ts: meta.pend[k] } : { k, del: true, ts: meta.pend[k] }; const sz = (it.v || '').length + 80; if (cur_.length && size + sz > 900000) { batches.push(cur_); cur_ = []; size = 0; } cur_.push(it); size += sz; });
-    if (cur_.length || !batches.length) batches.push(cur_);
+    let r, changed = 0; const first = !meta.init;
+    if (first) { r = await rpc('fzl_sync', { p_since: 0, p_items: [], p_device: device() }); applyIn(r.items || []); meta.since = r.now - 5000; meta.init = 1; metaSave(); }
+    const nch = detect(); if (!first && nch && cur != null) editTool = cur;
+    const loc = localAll(), keys = Object.keys(meta.pend), batches = []; let cb = [], size = 0;
+    keys.forEach(k => { const it = k in loc ? { k, v: loc[k], ts: meta.pend[k] } : { k, del: true, ts: meta.pend[k] }; const sz = (it.v || '').length + 80; if (cb.length && size + sz > 900000) { batches.push(cb); cb = []; size = 0; } cb.push(it); size += sz; });
+    if (cb.length || !batches.length) batches.push(cb);
     for (const b of batches) {
-      r = await rpc('fzl_sync', { p_since: meta.since, p_items: b });
+      r = await rpc('fzl_sync', { p_since: meta.since, p_items: b, p_device: device() });
       b.forEach(it => { if (meta.pend[it.k] === it.ts) delete meta.pend[it.k]; });
       changed += applyIn(r.items || []); metaSave();
     }
@@ -337,14 +391,16 @@ async function sync() {
     if (changed && Object.keys(frames).length) toast('Data updated from your other device. Reopen the tool to see it.');
   } catch (e) {
     if (e.net) syncTxt = '☁ waiting for internet';
+    else if (/LOCKED/.test(e.message)) { syncTxt = ''; const r = await beat(false); if (r.ok === false) showLock(r); }
     else if (/please sign in/i.test(e.message)) syncTxt = '';
     else { syncTxt = '⚠ sync not working'; if (!syncWarned) { syncWarned = true; toast('Cloud sync problem: ' + e.message); } }
   } finally { syncing = false; paintSync(); }
 }
 const syncSoon = ms => Promise.race([sync(), new Promise(r => setTimeout(r, ms))]);
-document.addEventListener('visibilitychange', () => sync());
-window.addEventListener('online', () => sync());
+document.addEventListener('visibilitychange', () => { hb().then(sync); });
+window.addEventListener('online', () => { hb().then(sync); });
 window.addEventListener('pagehide', () => sync());
+$('force').onclick = async () => { const r = await beat(true); if (r.ok === false) showLock(r); else { $('force').hidden = true; check(); } };
 
 async function submit() {
   if (busy) return;
@@ -362,7 +418,7 @@ async function submit() {
   } catch (e) { msg(/invalid login/i.test(e.message) ? 'Wrong email or password.' : e.message, 'bad'); }
   finally { btn.disabled = false; }
 }
-async function signOut() { try { await syncSoon(5000); } catch (e) {} const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
+async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc('fzl_release', { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
 
 $('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
 $('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
