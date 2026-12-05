@@ -112,11 +112,10 @@
     <h2 id="title">Sign in</h2><p class="sub" id="sub"></p>
     <div id="form">
       <div id="nameRow" hidden><label for="name">FULL NAME</label><input id="name" type="text" autocomplete="name"></div>
-      <div id="emRow"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-      <div id="pwRow"><label for="pass" id="pwLbl">PASSWORD</label><input id="pass" type="password" autocomplete="current-password"></div>
+      <label for="email">EMAIL</label><input id="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="pass">PASSWORD</label><input id="pass" type="password" autocomplete="current-password">
       <button class="main" id="go" type="button">Sign in</button>
-      <p class="sw" id="fgRow"><button class="lnk" id="fg" type="button">Forgot password?</button></p>
-      <p class="sw" id="swRow"><span id="swText">New here?</span> <button class="lnk" id="sw" type="button">Create an account</button></p>
+      <p class="sw"><span id="swText">New here?</span> <button class="lnk" id="sw" type="button">Create an account</button></p>
     </div>
     <div id="wait" hidden><div class="big" id="wIcon"></div><p id="wText"></p>
       <div class="row"><button class="lnk" id="force" type="button" hidden>Continue here</button><button class="lnk" id="again" type="button">Check again</button><button class="lnk" id="out1" type="button">Sign out</button></div></div>
@@ -181,14 +180,12 @@ function showWait(icon, text, keep) {
   $('force').hidden = true; $('wIcon').textContent = icon; $('wText').textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
 }
 function setMode(m) {
-  mode = m; const up = m === 'up', fg = m === 'fg', rc = m === 'rec';
-  $('title').textContent = up ? 'Create your account' : fg ? 'Forgot password' : rc ? 'Set a new password' : 'Welcome back';
-  $('sub').textContent = up ? 'The owner will approve your account and choose which tools you can use.' : fg ? 'Enter your email. We will send you a link to set a new password.' : rc ? 'Choose a new password for your account.' : 'Sign in to open your tools.';
-  $('nameRow').hidden = !up; $('emRow').hidden = rc; $('pwRow').hidden = fg; $('fgRow').hidden = m !== 'in'; $('swRow').hidden = rc;
-  $('pwLbl').textContent = rc ? 'NEW PASSWORD' : 'PASSWORD';
-  $('go').textContent = up ? 'Create account' : fg ? 'Send reset link' : rc ? 'Save new password' : 'Sign in';
-  $('swText').textContent = up ? 'Already have an account?' : fg ? 'Remembered it?' : 'New here?'; $('sw').textContent = up || fg ? 'Sign in' : 'Create an account';
-  $('pass').setAttribute('autocomplete', up || rc ? 'new-password' : 'current-password');
+  mode = m; const up = m === 'up';
+  $('title').textContent = up ? 'Create your account' : 'Welcome back';
+  $('sub').textContent = up ? 'The owner will approve your account and choose which tools you can use.' : 'Sign in to open your tools.';
+  $('nameRow').hidden = !up; $('go').textContent = up ? 'Create account' : 'Sign in';
+  $('swText').textContent = up ? 'Already have an account?' : 'New here?'; $('sw').textContent = up ? 'Sign in' : 'Create an account';
+  $('pass').setAttribute('autocomplete', up ? 'new-password' : 'current-password');
 }
 
 function renderDash() {
@@ -407,21 +404,6 @@ $('force').onclick = async () => { const r = await beat(true); if (r.ok === fals
 
 async function submit() {
   if (busy) return;
-  if (mode === 'fg') {
-    const em = $('email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return msg('Enter a valid email address.', 'bad');
-    $('go').disabled = true; msg('Sending…');
-    try { await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { body: { email: em } }); msg('If this email has an account, a reset link is on its way. Check your inbox and spam folder.', 'ok'); }
-    catch (e) { msg(e.message, 'bad'); } finally { $('go').disabled = false; } return;
-  }
-  if (mode === 'rec') {
-    const pw = $('pass').value; if (pw.length < 6) return msg('Password must be at least 6 characters.', 'bad');
-    $('go').disabled = true; msg('Saving…');
-    try {
-      const rr = await fetch(CFG.url + '/auth/v1/user', { method: 'PUT', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + RT }, body: JSON.stringify({ password: pw }) });
-      const dd = await rr.json().catch(() => ({})); if (!rr.ok) throw new Error(dd.msg || dd.message || dd.error_description || 'Could not save the password. The link may have expired.');
-      RT = null; $('pass').value = ''; setMode('in'); msg('Password changed. Please sign in with your new password.', 'ok');
-    } catch (e) { msg(e.message, 'bad'); } finally { $('go').disabled = false; } return;
-  }
   const email = $('email').value.trim(), pass = $('pass').value, nm = $('name').value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.', 'bad');
   if (pass.length < 6) return msg('Password must be at least 6 characters.', 'bad');
@@ -430,25 +412,20 @@ async function submit() {
   try {
     if (mode === 'up') {
       const d = await api('/auth/v1/signup', { body: { email, password: pass, data: { full_name: nm } } });
-      const ids = d && (d.identities || (d.user && d.user.identities));
-      if (Array.isArray(ids) && !ids.length) { setMode('in'); msg('This email already has an account. Sign in, or tap "Forgot password?" if you do not remember the password.', 'bad'); return; }
       if (d && d.access_token) save(d); else { msg('Account created. Confirm the link sent to your email, then sign in.', 'ok'); setMode('in'); return; }
     } else save(await api('/auth/v1/token?grant_type=password', { body: { email, password: pass } }));
     $('pass').value = ''; msg(''); await check();
-  } catch (e) { if (/already.*regist/i.test(e.message)) { setMode('in'); msg('This email already has an account. Sign in, or tap "Forgot password?" if you do not remember the password.', 'bad'); } else msg(/invalid login/i.test(e.message) ? 'Wrong email or password. Tap "Forgot password?" if you need to reset it.' : e.message, 'bad'); }
+  } catch (e) { msg(/invalid login/i.test(e.message) ? 'Wrong email or password.' : e.message, 'bad'); }
   finally { btn.disabled = false; }
 }
 async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc('fzl_release', { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
 
-$('fg').onclick = () => { msg(''); setMode('fg'); }; $('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
+$('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
 $('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
 ['email', 'pass', 'name'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 try { S = JSON.parse(ls.get(KS) || 'null'); } catch (e) { S = null; }
-let RT = null, RE = '';
-(function () { const q = new URLSearchParams(location.hash.slice(1)); if (q.get('type') === 'recovery' && q.get('access_token')) RT = q.get('access_token'); else if (q.get('error_code') || q.get('error_description')) RE = 'This reset link has expired or was already used. Please request a new one.'; if (RT || RE) history.replaceState(null, '', location.pathname); })();
-if (RT) { showForm(); setMode('rec'); } else if (RE) { showForm(); setMode('fg'); msg(RE, 'bad'); }
-else if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
+if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
 </script>
 <script>
 /* WhatsApp: mobile par seedha app khole (open-link prompt ke baghair), desktop par wa.me */
