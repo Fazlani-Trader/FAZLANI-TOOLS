@@ -96,6 +96,10 @@
   .actbox .acth { font-weight: 800; color: var(--gold2); font-size: 14px; margin-bottom: 8px; }
   .actbox .actr { font-size: 13px; line-height: 1.7; } .actbox .actr b { color: var(--gold2); } .actbox .actr.new { font-weight: 700; }
   .actbox .x { position: absolute; top: 10px; right: 12px; background: none; color: var(--mut); font-size: 16px; }
+
+  /* phone keyboard: the open tool is fitted to the area above the keyboard and this bar steps aside while typing */
+  html.kbopen #tool:not([hidden]) { position: fixed; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100%); z-index: 60; }
+  html.kbopen #tbar { display: none; }
 </style>
 </head>
 <body>
@@ -214,7 +218,7 @@ function renderDash() {
 
 function renderBar() {
   const b = $('tbar'); b.textContent = ''; const t = tools.find(x => x.id === cur); if (!t) return;
-  if (tools.length > 1) { const back = el('button', 'pill', '← All tools'); back.onclick = () => { cur = null; renderDash(); view('dash'); }; b.appendChild(back); }
+  if (tools.length > 1) { const back = el('button', 'pill', '← All tools'); back.onclick = () => { cur = null; typing = false; renderDash(); view('dash'); applyKb(); }; b.appendChild(back); }
   const sw = el('div', 'switch'), cb = el('button', 'pill', t.icon + ' ' + t.name + ' ▾'), menu = el('div', 'menu'); menu.hidden = true;
   tools.forEach(x => { const m = el('button', x.id === cur ? 'on' : '', (x.allowed ? x.icon : '🔒') + '  ' + x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
   cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
@@ -232,7 +236,7 @@ async function getApp(t) {
 }
 async function openTool(id) {
   const t = tools.find(x => x.id === id); if (!t || !t.allowed) return;
-  cur = id; view('tool'); renderBar();
+  cur = id; typing = false; view('tool'); renderBar(); applyKb();
   if (!frames[id]) {
     $('spin').hidden = false;
     try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.srcdoc = app.html; renderBar(); }
@@ -240,7 +244,7 @@ async function openTool(id) {
   }
   Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true; hb();
 }
-function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete vers[id]; delete upd[id]; cset('app:' + id, null); }
+function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete hubReady[id]; delete vers[id]; delete upd[id]; cset('app:' + id, null); }
 function reloadTool(id) { dropTool(id); openTool(id); }
 
 const approved = l => (l || []).filter(t => t && t.allowed);   /* the client only ever sees tools the owner approved for them */
@@ -271,6 +275,7 @@ function start() {
   clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000); if (!hbTimer) hbTimer = setInterval(hb, 20000);
   const ok = tools.filter(t => t.allowed && t.version);
   if (tools.length === 1 && ok.length === 1) { openTool(ok[0].id); const n = newOther()[0]; if (n) toast('🔔 ' + (n.edit_ts ? nm(n.edit_device, n.edit_label) + ' edited ' : nm(n.device, n.label) + ' opened ') + (n.tool_name || 'a tool') + ' · ' + when(n.edit_ts || n.ts)); } else { renderDash(); view('dash'); }
+  pickupShare();
 }
 async function recheck() {
   if (!S || offline || !$('gate').hidden) return;
@@ -404,6 +409,56 @@ document.addEventListener('visibilitychange', () => { hb().then(sync); });
 window.addEventListener('online', () => { hb().then(sync); });
 window.addEventListener('pagehide', () => sync());
 $('force').onclick = async () => { const r = await beat(true); if (r.ok === false) showLock(r); else { $('force').hidden = true; check(); } };
+
+/* ====== PHONE KEYBOARD + "SHARE TO ORDER HUB" (WhatsApp -> Share -> this app) ======
+   - While you type inside a tool, this top bar steps aside and the tool is fitted exactly into the area above the keyboard,
+     so the search box and the results are visible without scrolling.
+   - Files / text shared to this app arrive through sw.js (share-target-sw.js); they are handed to the Order Hub tool. */
+const ORI = location.protocol.startsWith('http') ? location.origin : '*';
+let typing = false, pendingShare = null;
+const hubReady = {};
+function applyKb() {
+  const vv = window.visualViewport, root = document.documentElement;
+  if (vv) { root.style.setProperty('--vvh', vv.height + 'px'); root.style.setProperty('--vvt', vv.offsetTop + 'px'); }
+  const shrunk = vv ? (window.innerHeight - vv.height > 120) : false;
+  root.classList.toggle('kbopen', (shrunk || typing) && !$('tool').hidden);
+}
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', applyKb); window.visualViewport.addEventListener('scroll', applyKb); }
+window.addEventListener('resize', applyKb);
+const frameId = src => Object.keys(frames).find(k => frames[k].contentWindow === src);
+window.addEventListener('message', e => {
+  const id = frameId(e.source); if (id === undefined) return;
+  const d = e.data || {};
+  if (d.type === 'fzl-hub-ready') { hubReady[id] = true; deliverShare(); }
+  else if (d.type === 'fzl-typing') { typing = !!d.on; applyKb(); }
+});
+function deliverShare() {
+  if (!pendingShare) return;
+  const id = pendingShare.tool, f = frames[id]; if (!f || !hubReady[id]) return;
+  const p = pendingShare; pendingShare = null;
+  f.contentWindow.postMessage({ type: 'fzl-share', files: p.files, text: p.text }, ORI);
+}
+async function pickupShare() {
+  try {
+    if (!('caches' in window)) return;
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+    const base = reg ? reg.scope : location.href;
+    const c = await caches.open('fzl-share'), mr = await c.match(new URL('__share/meta', base).href);
+    if (!mr) return;
+    const meta = await mr.json(), files = [];
+    for (const m of (meta.files || [])) { const r = await c.match(new URL(m.key, base).href); if (r) files.push(new File([await r.blob()], m.name, { type: m.type || '' })); }
+    await caches.delete('fzl-share');
+    if (location.search.indexOf('shared=') > -1) history.replaceState(null, '', location.pathname + location.hash);
+    if (!files.length && !(meta.text || '').trim()) return;
+    const hub = tools.find(t => t.allowed && t.version && /order/i.test(t.name));
+    if (!hub) { toast('Order Hub is not available on this account, so the shared item was not opened.'); return; }
+    pendingShare = { tool: hub.id, files, text: meta.text || '' };
+    toast('📥 Shared item received · opening ' + hub.name);
+    if (cur !== hub.id) openTool(hub.id);
+    deliverShare();
+    setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast('Order Hub could not take the shared item. Please update Order Hub to the latest version.'); }, 20000);
+  } catch (e) { /* sharing is optional: never break the app because of it */ }
+}
 
 async function submit() {
   if (busy) return;
