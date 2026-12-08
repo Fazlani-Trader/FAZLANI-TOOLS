@@ -1,6 +1,6 @@
 /* Fazlani-System launcher service worker.
    Saves the launcher so it opens without internet. Supabase calls and tool files are never touched here. */
-const CACHE = 'fz-launcher-v4';
+const CACHE = 'fz-launcher-v5';
 const SHARE_CACHE = 'fzl-share';   /* holds a file/text shared from WhatsApp until the launcher hands it to Order Hub */
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const OFFLINE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>' +
@@ -10,7 +10,7 @@ const OFFLINE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport"
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.allSettled(FILES.map(f => c.add(f)));      // one missing file must not break the others
+    await Promise.allSettled(FILES.map(f => c.add(new Request(f, { cache: 'reload' }))));      // one missing file must not break the others
     await self.skipWaiting();
   })());
 });
@@ -42,6 +42,10 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method === 'POST' && u.origin === location.origin && u.pathname.endsWith('/share-target')) { e.respondWith(takeShare(r)); return; }
   if (r.method !== 'GET' || u.origin !== location.origin) return;           // ignore Supabase and other sites
+  if (u.pathname.endsWith('/manifest.webmanifest')) {                        // manifest: ALWAYS network first, otherwise Chrome never sees manifest changes (e.g. share_target)
+    e.respondWith(fetch(r, { cache: 'reload' }).then(res => { if (res.ok) caches.open(CACHE).then(c => c.put(r, res.clone())); return res; }).catch(() => caches.match(r)));
+    return;
+  }
   const page = r.mode === 'navigate' || u.pathname.endsWith('/index.html') || u.pathname.endsWith('/');
   if (page) {                                                                // network first; saved copy if net is dead or slow
     e.respondWith((async () => {

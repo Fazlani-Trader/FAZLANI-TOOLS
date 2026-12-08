@@ -50,7 +50,9 @@
             ".xht",
             "text/plain",
             ".txt",
-            "application/octet-stream"
+            "application/octet-stream",
+            "text/*",
+            "application/*"
           ]
         }
       ]
