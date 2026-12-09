@@ -156,19 +156,21 @@ function el(t, c, x) { const e = document.createElement(t); if (c) e.className =
 let tt; function toast(t) { const m = $('toast'); m.textContent = t; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => m.hidden = true, 3200); }
 
 async function api(path, o) {
-  o = o || {}; let r;
-  try { r = await fetch(CFG.url + path, { method: 'POST', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (o.token || CFG.key) }, body: JSON.stringify(o.body || {}) }); }
-  catch (e) { const x = new Error('No internet connection'); x.net = true; throw x; }
-  const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+  o = o || {}; let r, t;
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), o.timeout || 15000);   /* weak network: give up instead of hanging forever */
+  try { r = await fetch(CFG.url + path, { method: 'POST', signal: ac.signal, headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (o.token || CFG.key) }, body: JSON.stringify(o.body || {}) }); t = await r.text(); }
+  catch (e) { const x = new Error(ac.signal.aborted ? 'Network is too slow' : 'No internet connection'); x.net = true; throw x; }
+  finally { clearTimeout(tm); }
+  let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
   if (!r.ok) { const x = new Error((d && (d.msg || d.message || d.error_description || d.error)) || ('Error ' + r.status)); x.status = r.status; throw x; }
   return d;
 }
 function save(d) { S = { access: d.access_token, refresh: d.refresh_token, exp: Math.floor(Date.now() / 1000) + (d.expires_in || 3600), email: (d.user && d.user.email) || (S && S.email) || '' }; ls.set(KS, JSON.stringify(S)); }
 function clear() { S = null; ls.set(KS, null); }
-async function rpc(n, a) {
+async function rpc(n, a, to) {
   if (!S) throw new Error('Please sign in');
-  if (S.exp - Date.now() / 1000 < 90) { try { save(await api('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: S.refresh } })); } catch (e) { if (e.net) throw e; clear(); throw new Error('Please sign in'); } }
-  try { return await api('/rest/v1/rpc/' + n, { token: S.access, body: a || {} }); }
+  if (S.exp - Date.now() / 1000 < 90) { try { save(await api('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: S.refresh }, timeout: to })); } catch (e) { if (e.net) throw e; clear(); throw new Error('Please sign in'); } }
+  try { return await api('/rest/v1/rpc/' + n, { token: S.access, body: a || {}, timeout: to }); }
   catch (e) { if (e.status === 401) { clear(); throw new Error('Please sign in'); } throw e; }
 }
 
@@ -231,7 +233,7 @@ async function getApp(t) {
   const a = await cget('app:' + t.id), fresh = a && a.email === S.email;
   if (offline) { if (fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) return a; throw new Error('No offline copy of ' + t.name); }
   if (fresh && a.version === t.version) { a.ts = Date.now(); cset('app:' + t.id, a); return a; }
-  const d = await rpc('get_app', { p_device: device(), p_tool: t.id });
+  let d; try { d = await rpc('get_app', { p_device: device(), p_tool: t.id }, 20000); } catch (e) { if (e.net && fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; return a; } throw e; }   /* weak network while a newer version exists: open the saved copy */
   const app = { version: d.version, label: d.label, html: d.html, email: S.email, ts: Date.now() }; await cset('app:' + t.id, app); return app;
 }
 async function openTool(id) {
@@ -254,7 +256,7 @@ async function check() {
   try {
     if (!S) { showForm(); return; }
     let c;
-    try { c = await rpc('check_access', { p_device: device() }); offline = false; }
+    try { c = await rpc('check_access', { p_device: device() }, 8000); offline = false; }
     catch (e) {
       if (e.net) {
         const a = await cget('tools');
@@ -264,7 +266,7 @@ async function check() {
       if (/Please sign in/.test(e.message)) { showForm(); return; }
       throw e;
     }
-    if (c.state === 'ok') { name = c.name || ''; await setTools(await rpc('my_tools', { p_device: device() })); if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
+    if (c.state === 'ok') { name = c.name || ''; try { await setTools(await rpc('my_tools', { p_device: device() }, 10000)); } catch (e) { if (!e.net) throw e; const a = await cget('tools'); if (a && a.email === S.email) { tools = approved(a.list); name = a.name || name; } else throw e; } if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
     else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
     else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
     else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
@@ -280,7 +282,7 @@ function start() {
 async function recheck() {
   if (!S || offline || !$('gate').hidden) return;
   try {
-    const c = await rpc('check_access', { p_device: device() });
+    const c = await rpc('check_access', { p_device: device() }, 8000);
     if (c.state !== 'ok') { await cwipe(); location.reload(); return; }
     const nt = await rpc('my_tools', { p_device: device() }); let kicked = false;
     nt.forEach(n => {
@@ -504,6 +506,7 @@ let RT = null, RE = '';
 (function () { const q = new URLSearchParams(location.hash.slice(1)); if (q.get('type') === 'recovery' && q.get('access_token')) RT = q.get('access_token'); else if (q.get('error_code') || q.get('error_description')) RE = 'This reset link has expired or was already used. Please request a new one.'; if (RT || RE) history.replaceState(null, '', location.pathname); })();
 if (RT) { showForm(); setMode('rec'); } else if (RE) { showForm(); setMode('fg'); msg(RE, 'bad'); }
 else if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
+window.addEventListener('online', () => { if (offline && S) { offline = false; check(); } });
 </script>
 <script>
 /* WhatsApp: mobile par seedha app khole (open-link prompt ke baghair), desktop par wa.me */
