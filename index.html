@@ -523,5 +523,51 @@ document.addEventListener('click', function (e) {
   t = setTimeout(function () { if (!document.hidden) window.location.href = fallback; }, 1800);
 });
 </script>
+<script>
+/* ====== GOOGLE DRIVE BRIDGE (v1.0.6) ======
+   The Order Hub runs inside this page as an embedded frame without its own web address, so Google refuses to sign it in directly.
+   The hub therefore asks this launcher to do the Google sign-in and the Drive calls. Only Drive v3 URLs are allowed through. */
+(function () {
+  const CID = '1022937564139-6v3ai3c491tkuuugfhqvfqdha5gtdlrf.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.file';
+  const OKURL = /^https:\/\/www\.googleapis\.com\/(upload\/)?drive\/v3\//;
+  let tok = '', exp = 0, gisP = null;
+  function gis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (gisP) return gisP;
+    gisP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = () => { gisP = null; rej(new Error('Google sign-in could not load. Check your internet connection.')); }; document.head.appendChild(s); });
+    return gisP;
+  }
+  function token(hint, interactive) {
+    if (tok && Date.now() < exp - 60000) return Promise.resolve(tok);
+    return gis().then(() => new Promise((res, rej) => {
+      const tc = google.accounts.oauth2.initTokenClient({
+        client_id: CID, scope: SCOPE, login_hint: hint || undefined,
+        callback: r => { if (!r || r.error) { rej(new Error((r && (r.error_description || r.error)) || 'Google sign-in failed')); return; } tok = r.access_token; exp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(tok); },
+        error_callback: e => rej(new Error(e && e.type === 'popup_failed_to_open' ? 'The Google sign-in window was blocked. Tap the button again.' : (e && e.type === 'popup_closed' ? 'Google sign-in was closed before finishing.' : 'Google sign-in failed.')))
+      });
+      tc.requestAccessToken({ prompt: interactive ? '' : 'none' });
+    }));
+  }
+  window.addEventListener('message', async e => {
+    const d = e.data;
+    if (!d || d.type !== 'fzl-gd' || typeof frameId !== 'function' || frameId(e.source) === undefined) return;
+    const reply = o => { try { e.source.postMessage(Object.assign({ type: 'fzl-gd-res', id: d.id }, o), '*'); } catch (x) {} };
+    try {
+      if (d.op === 'token') { await token(d.hint, !!d.interactive); reply({ ok: true }); }
+      else if (d.op === 'revoke') { try { if (tok && window.google && google.accounts) google.accounts.oauth2.revoke(tok, () => {}); } catch (x) {} tok = ''; exp = 0; reply({ ok: true }); }
+      else if (d.op === 'fetch') {
+        if (!OKURL.test(String(d.url || ''))) throw new Error('Blocked request');
+        const m = String(d.method || 'GET').toUpperCase(); if (m !== 'GET' && m !== 'POST' && m !== 'PATCH') throw new Error('Blocked request');
+        if (!tok || Date.now() >= exp - 30000) { const er = new Error('Not signed in to Google'); er.status = 401; throw er; }
+        const h = Object.assign({}, d.headers || {}); h.Authorization = 'Bearer ' + tok;
+        const r = await fetch(d.url, { method: m, headers: h, body: d.body == null ? undefined : d.body });
+        const text = await r.text();
+        if (r.status === 401) { tok = ''; exp = 0; }
+        reply({ ok: true, status: r.status, text });
+      } else reply({ ok: false, error: 'Unknown request' });
+    } catch (err) { reply({ ok: false, error: err.message || 'Failed', status: err.status }); }
+  });
+})();
+</script>
 </body>
 </html>
