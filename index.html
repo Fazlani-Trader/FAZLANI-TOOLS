@@ -241,7 +241,7 @@ async function openTool(id) {
   cur = id; typing = false; view('tool'); renderBar(); applyKb();
   if (!frames[id]) {
     $('spin').hidden = false;
-    try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.srcdoc = app.html; renderBar(); }
+    try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.onload = () => pushCfg(id); f.srcdoc = app.html; renderBar(); }
     catch (e) { toast(e.message); cur = null; renderDash(); view('dash'); return; }
   }
   Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true; hb();
@@ -260,13 +260,13 @@ async function check() {
     catch (e) {
       if (e.net) {
         const a = await cget('tools');
-        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = approved(a.list); name = a.name || ''; start(); return; }
+        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = approved(a.list); name = a.name || ''; await loadBlocks(); start(); return; }
         showWait('📡', 'No internet and no recent offline copy. Connect once and press "Check again".', false); return;
       }
       if (/Please sign in/.test(e.message)) { showForm(); return; }
       throw e;
     }
-    if (c.state === 'ok') { name = c.name || ''; try { await setTools(await rpc('my_tools', { p_device: device() }, 10000)); } catch (e) { if (!e.net) throw e; const a = await cget('tools'); if (a && a.email === S.email) { tools = approved(a.list); name = a.name || name; } else throw e; } if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
+    if (c.state === 'ok') { name = c.name || ''; try { await setTools(await rpc('my_tools', { p_device: device() }, 10000)); } catch (e) { if (!e.net) throw e; const a = await cget('tools'); if (a && a.email === S.email) { tools = approved(a.list); name = a.name || name; } else throw e; } await loadBlocks(); if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
     else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
     else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
     else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
@@ -289,7 +289,7 @@ async function recheck() {
       if (!n.allowed && (frames[n.id] || cur === n.id)) { dropTool(n.id); if (cur === n.id) { cur = null; kicked = true; } }
       if (n.allowed && vers[n.id] && n.version && n.version !== vers[n.id]) upd[n.id] = true;
     });
-    await setTools(nt); renderDash();
+    await setTools(nt); await loadBlocks(); Object.keys(frames).forEach(pushCfg); renderDash();
     if (kicked) { view('dash'); toast('Access to that tool was removed by the owner.'); } else if (cur) renderBar();
   } catch (e) { /* offline: keep working */ }
 }
@@ -419,6 +419,21 @@ $('force').onclick = async () => { const r = await beat(true); if (r.ok === fals
 const ORI = location.protocol.startsWith('http') ? location.origin : '*';
 let typing = false, pendingShare = null;
 const hubReady = {};
+/* tabs the owner blocked for this user, per tool: { toolId: ['tabId', ...] } (sent to each tool as fzl-config) */
+let blocks = {};
+async function loadBlocks() {
+  try {
+    const r = await rpc('my_tab_blocks', { p_device: device() }, 8000), b = {};
+    (r || []).forEach(x => { b[String(x.tool_id)] = x.blocked_tabs || []; });
+    blocks = b; await cset('blocks', { email: S.email, blocks: b });
+  } catch (e) {
+    if (e.net) { const a = await cget('blocks'); if (a && a.email === S.email) blocks = a.blocks || {}; }
+  }
+}
+function pushCfg(id) {
+  const f = frames[id];
+  if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'fzl-config', blockedTabs: blocks[String(id)] || [] }, ORI);
+}
 function applyKb() {
   const vv = window.visualViewport, root = document.documentElement;
   if (vv) { root.style.setProperty('--vvh', vv.height + 'px'); root.style.setProperty('--vvt', vv.offsetTop + 'px'); }
@@ -431,7 +446,7 @@ const frameId = src => Object.keys(frames).find(k => frames[k].contentWindow ===
 window.addEventListener('message', e => {
   const id = frameId(e.source); if (id === undefined) return;
   const d = e.data || {};
-  if (d.type === 'fzl-hub-ready') { hubReady[id] = true; deliverShare(); }
+  if (d.type === 'fzl-hub-ready') { hubReady[id] = true; pushCfg(id); deliverShare(); }
   else if (d.type === 'fzl-typing') { typing = !!d.on; applyKb(); }
 });
 function deliverShare() {
@@ -495,7 +510,7 @@ async function submit() {
   } catch (e) { if (/already.*regist/i.test(e.message)) { setMode('in'); msg('This email already has an account. Sign in, or tap "Forgot password?" if you do not remember the password.', 'bad'); } else msg(/invalid login/i.test(e.message) ? 'Wrong email or password. Tap "Forgot password?" if you need to reset it.' : e.message, 'bad'); }
   finally { btn.disabled = false; }
 }
-async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc('fzl_release', { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
+async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc('fzl_release', { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); ls.set('fzl_blockedTabs', null); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
 
 $('fg').onclick = () => { msg(''); setMode('fg'); }; $('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
 $('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
