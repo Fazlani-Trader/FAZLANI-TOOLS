@@ -408,12 +408,23 @@ const id = frameId(e.source); if (id === undefined) return;
 const d = e.data || {};
 if (d.type ===_D(177)) { hubReady[id] = true; pushCfg(id); deliverShare(); }
 else if (d.type ===_D(178)) { typing = !!d.on; applyKb(); }
+else if (d.type === 'fzl-send-share') { sendShareToHub(d.files, d.text); }
 });
 function deliverShare() {
 if (!pendingShare) return;
 const id = pendingShare.tool, f = frames[id]; if (!f || !hubReady[id]) return;
 const p = pendingShare; pendingShare = null;
 f.contentWindow.postMessage({ type:_D(179), files: p.files, text: p.text }, ORI);
+}
+/* A tool (e.g. Link to HTML) hands a file straight to Order Hub inside the app: no Android share sheet, so the launcher does not reload. */
+function sendShareToHub(files, text) {
+const hub = tools.find(t => t.allowed && t.version &&/order/i.test(t.name));
+if (!hub) { toast(_D(183)); return; }
+pendingShare = { tool: hub.id, files: Array.isArray(files) ? files : [], text: text ||_D(5)};
+toast(_D(184)+ hub.name);
+if (cur !== hub.id) openTool(hub.id);
+deliverShare();
+setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast(_D(185)); }, 20000);
 }
 async function pickupShare() {
 try {
