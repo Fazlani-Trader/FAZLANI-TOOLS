@@ -408,23 +408,26 @@ const id = frameId(e.source); if (id === undefined) return;
 const d = e.data || {};
 if (d.type ===_D(177)) { hubReady[id] = true; pushCfg(id); deliverShare(); }
 else if (d.type ===_D(178)) { typing = !!d.on; applyKb(); }
-else if (d.type === 'fzl-send-share') { sendShareToHub(d.files, d.text); }
+else if (d.type === 'fzl-send-share') { sendShareToHub(d.files, d.text, e.source); }
 });
 function deliverShare() {
 if (!pendingShare) return;
 const id = pendingShare.tool, f = frames[id]; if (!f || !hubReady[id]) return;
 const p = pendingShare; pendingShare = null;
 f.contentWindow.postMessage({ type:_D(179), files: p.files, text: p.text }, ORI);
+if (p.from) shareAck(p.from, { ok: true, stage: 'delivered' });
 }
-/* A tool (e.g. Link to HTML) hands a file straight to Order Hub inside the app: no Android share sheet, so the launcher does not reload. */
-function sendShareToHub(files, text) {
+/* A tool (e.g. Link to HTML) hands a file straight to Order Hub inside the app: no Android share sheet, so the launcher does not reload. The tool gets an acknowledgement at each stage. */
+function shareAck(w, o) { try { if (w) w.postMessage(Object.assign({ type: 'fzl-share-ack' }, o), ORI); } catch (x) {} }
+function sendShareToHub(files, text, from) {
 const hub = tools.find(t => t.allowed && t.version &&/order/i.test(t.name));
-if (!hub) { toast(_D(183)); return; }
-pendingShare = { tool: hub.id, files: Array.isArray(files) ? files : [], text: text ||_D(5)};
+if (!hub) { toast(_D(183)); shareAck(from, { ok: false, stage: 'nohub' }); return; }
+pendingShare = { tool: hub.id, files: Array.isArray(files) ? files : [], text: text ||_D(5), from: from };
+shareAck(from, { ok: true, stage: 'received' });
 toast(_D(184)+ hub.name);
 if (cur !== hub.id) openTool(hub.id);
 deliverShare();
-setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast(_D(185)); }, 20000);
+setTimeout(() => { if (pendingShare && !hubReady[hub.id]) { toast(_D(185)); shareAck(from, { ok: false, stage: 'slow' }); } }, 20000);
 }
 async function pickupShare() {
 try {
