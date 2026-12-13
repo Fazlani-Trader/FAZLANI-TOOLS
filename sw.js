@@ -1,6 +1,6 @@
 /* Fazlani-System launcher service worker.
    Saves the launcher so it opens without internet. Supabase calls and tool files are never touched here. */
-const CACHE = 'fz-launcher-v5';
+const CACHE = 'fz-launcher-v6';
 const SHARE_CACHE = 'fzl-share';   /* holds a file/text shared from WhatsApp until the launcher hands it to Order Hub */
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const OFFLINE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>' +

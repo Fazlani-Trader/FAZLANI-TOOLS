@@ -140,449 +140,415 @@
 </div>
 <div id="toast" hidden></div>
 
-<script>
-/* ====== OWNER: put your Supabase project details here (Supabase > Project Settings > API) ====== */
-const CFG = { url: "https://aoiduhzwvooclpxsvkdw.supabase.co", key: "sb_publishable_cLdV4yHpQX2MmJxSbLPqFg_iOv8Y-xW", offlineDays: 30 };
-/* ================================================================================================ */
-
-const $ = id => document.getElementById(id);
-const KS = 'fzl_session', KD = 'fzl_device';
+<script>const _T=["aHR0cHM6Ly9hb2lkdWh6d3Zvb2NscHhzdmtkdy5zdXBhYmFzZS5jbw==","c2JfcHVibGlzaGFibGVfY0xkVjR5SHBRWDJNbUp4U2JMUHFGZ19pT3Y4WS14Vw==","ZnpsX3Nlc3Npb24=","ZnpsX2RldmljZQ==","aW4=","","dG9hc3Q=","UE9TVA==","YXBwbGljYXRpb24vanNvbg==","QmVhcmVyIA==","Tm8gaW50ZXJuZXQgY29ubmVjdGlvbg==","RXJyb3Ig","UGxlYXNlIHNpZ24gaW4=","L2F1dGgvdjEvdG9rZW4/Z3JhbnRfdHlwZT1yZWZyZXNoX3Rva2Vu","L3Jlc3QvdjEvcnBjLw==","ZnpsMg==","a3Y=","cmVhZHdyaXRl","Z2F0ZQ==","ZGFzaA==","dG9vbA==","bXNn","Zm9ybQ==","d2FpdA==","dGl0bGU=","T25lIG1vbWVudA==","c3Vi","Zm9yY2U=","d0ljb24=","d1RleHQ=","dXA=","Zmc=","cmVj","V2VsY29tZSBiYWNr","U2lnbiBpbiB0byBvcGVuIHlvdXIgdG9vbHMu","bmFtZVJvdw==","ZW1Sb3c=","cHdSb3c=","ZmdSb3c=","c3dSb3c=","cHdMYmw=","UEFTU1dPUkQ=","Z28=","U2lnbiBpbg==","c3dUZXh0","TmV3IGhlcmU/","c3c=","Q3JlYXRlIGFuIGFjY291bnQ=","cGFzcw==","YXV0b2NvbXBsZXRl","Y3VycmVudC1wYXNzd29yZA==","QA==","IA==","aGVsbG8=","V2VsY29tZSwg","ZW0=","d2hvMQ==","IMK3IA==","Z3JpZA==","YnV0dG9u","dGNhcmQ=","IGxvY2tlZA==","bXM=","c3Bhbg==","bG9ja2JhZGdl","8J+Ukg==","ZGl2","aWNv","8J+nsA==","aDM=","cA==","Zm9vdA==","TG9ja2VkIMK3IGFzayB0aGUgb3duZXIgZm9yIGFjY2Vzcw==","Q29taW5nIHNvb24=","dmVy","dg==","T3BlbiDihpI=","IGlzIGxvY2tlZC4gQXNrIHRoZSBvd25lciB0byB1bmxvY2sgaXQu","bm90ZQ==","ZW1wdHk=","Tm8gdG9vbHMgYXJlIHVubG9ja2VkIGZvciB5b3VyIGFjY291bnQgeWV0LiBUaGUgb3duZXIgd2lsbCB1bmxvY2sgdGhlbSBmb3IgeW91IHNvb24u","dGJhcg==","cGlsbA==","4oaQIEFsbCB0b29scw==","c3dpdGNo","IOKWvg==","bWVudQ==","ICA=","d2hv","YXV0bw==","cGlsbCBnb2xk","4qyGIE5ldyB2ZXJzaW9uIOKAkyB1cGRhdGU=","U2lnbiBvdXQ=","Y2xpY2s=","Lm1lbnU=","YXBwOg==","Tm8gb2ZmbGluZSBjb3B5IG9mIA==","Z2V0X2FwcA==","c3Bpbg==","aWZyYW1l","ZnJhbWVz","dG9vbHM=","Y2hlY2tfYWNjZXNz","8J+ToQ==","Tm8gaW50ZXJuZXQgYW5kIG5vIHJlY2VudCBvZmZsaW5lIGNvcHkuIENvbm5lY3Qgb25jZSBhbmQgcHJlc3MgIkNoZWNrIGFnYWluIi4=","b2s=","bXlfdG9vbHM=","YmxvY2tlZA==","4puU","WW91ciBhY2NvdW50IGlzIGJsb2NrZWQuIFBsZWFzZSBjb250YWN0IHRoZSBvd25lci4=","ZGV2aWNl","8J+TsQ==","VGhpcyBpcyBhIG5ldyBkZXZpY2UuIFRoZSBvd25lciBtdXN0IGFwcHJvdmUgaXQgZmlyc3QuIFlvdXIgcmVxdWVzdCBoYXMgYmVlbiBzZW50Lg==","4o+z","WW91ciBhY2NvdW50IGlzIHdhaXRpbmcgZm9yIGFwcHJvdmFsLiBUaGlzIHBhZ2UgY2hlY2tzIGF1dG9tYXRpY2FsbHku","4pqg77iP","8J+UlCA=","IG9wZW5lZCA=","YSB0b29s","QWNjZXNzIHRvIHRoYXQgdG9vbCB3YXMgcmVtb3ZlZCBieSB0aGUgb3duZXIu","ZnpsX3N5bmNtZXRh","ZnpsX3NlZW4=","Og==","ZnpsXw==","aVBob25l","aVBhZA==","QW5kcm9pZCB0YWJsZXQ=","V2luZG93cyBsYXB0b3AvUEM=","TWFj","TGludXggbGFwdG9wL1BD","T3RoZXIgZGV2aWNl","bnVtZXJpYw==","c2hvcnQ=","Mi1kaWdpdA==","IG1pbiBhZ28=","bnVsbA==","ZnpsX2Jha18=","ZnpsX2JlYXQ=","VGhpcyBhY2NvdW50IGlzIG9wZW4gb24g","YW5vdGhlciBkZXZpY2U=","IChhY3RpdmUg","LiBPbmx5IG9uZSBkZXZpY2UgY2FuIHdvcmsgYXQgYSB0aW1lLCBzbyB5b3VyIGRhdGEgc3RheXMgc2FmZS4gU2lnbiBvdXQgdGhlcmUsIG9yIHByZXNzIHRoZSBidXR0b24gYmVsb3cgdG8gY29udGludWUgaGVyZS4=","YWN0","YWN0Ym94","YWN0aA==","8J+VmCBSZWNlbnQgYWN0aXZpdHk=","4pyP77iPIGVkaXRlZCBvbiA=","LCA=","8J+RgSBvcGVuZWQgb24g","YWN0cg==","Yg==","VG9vbA==","OiA=","eA==","4pyV","I3RiYXIgLndobw==","ZnpsX3N5bmM=","4piBIA==","RGF0YSB1cGRhdGVkIGZyb20geW91ciBvdGhlciBkZXZpY2UuIFJlb3BlbiB0aGUgdG9vbCB0byBzZWUgaXQu","4piBIHdhaXRpbmcgZm9yIGludGVybmV0","4pqgIHN5bmMgbm90IHdvcmtpbmc=","Q2xvdWQgc3luYyBwcm9ibGVtOiA=","dmlzaWJpbGl0eWNoYW5nZQ==","b25saW5l","cGFnZWhpZGU=","aHR0cA==","Kg==","bXlfdGFiX2Jsb2Nrcw==","YmxvY2tz","ZnpsLWNvbmZpZw==","LS12dmg=","cHg=","LS12dnQ=","a2JvcGVu","cmVzaXpl","c2Nyb2xs","bWVzc2FnZQ==","ZnpsLWh1Yi1yZWFkeQ==","ZnpsLXR5cGluZw==","ZnpsLXNoYXJl","Y2FjaGVz","X19zaGFyZS9tZXRh","c2hhcmVkPQ==","T3JkZXIgSHViIGlzIG5vdCBhdmFpbGFibGUgb24gdGhpcyBhY2NvdW50LCBzbyB0aGUgc2hhcmVkIGl0ZW0gd2FzIG5vdCBvcGVuZWQu","8J+TpSBTaGFyZWQgaXRlbSByZWNlaXZlZCDCtyBvcGVuaW5nIA==","T3JkZXIgSHViIGNvdWxkIG5vdCB0YWtlIHRoZSBzaGFyZWQgaXRlbS4gUGxlYXNlIHVwZGF0ZSBPcmRlciBIdWIgdG8gdGhlIGxhdGVzdCB2ZXJzaW9uLg==","ZW1haWw=","RW50ZXIgYSB2YWxpZCBlbWFpbCBhZGRyZXNzLg==","YmFk","U2VuZGluZ+KApg==","L2F1dGgvdjEvcmVjb3Zlcj9yZWRpcmVjdF90bz0=","SWYgdGhpcyBlbWFpbCBoYXMgYW4gYWNjb3VudCwgYSByZXNldCBsaW5rIGlzIG9uIGl0cyB3YXkuIENoZWNrIHlvdXIgaW5ib3ggYW5kIHNwYW0gZm9sZGVyLg==","UGFzc3dvcmQgbXVzdCBiZSBhdCBsZWFzdCA2IGNoYXJhY3RlcnMu","U2F2aW5n4oCm","L2F1dGgvdjEvdXNlcg==","UFVU","Q291bGQgbm90IHNhdmUgdGhlIHBhc3N3b3JkLiBUaGUgbGluayBtYXkgaGF2ZSBleHBpcmVkLg==","UGFzc3dvcmQgY2hhbmdlZC4gUGxlYXNlIHNpZ24gaW4gd2l0aCB5b3VyIG5ldyBwYXNzd29yZC4=","bmFtZQ==","RW50ZXIgeW91ciBmdWxsIG5hbWUu","U2lnbmluZyBpbuKApg==","L2F1dGgvdjEvc2lnbnVw","VGhpcyBlbWFpbCBhbHJlYWR5IGhhcyBhbiBhY2NvdW50LiBTaWduIGluLCBvciB0YXAgIkZvcmdvdCBwYXNzd29yZD8iIGlmIHlvdSBkbyBub3QgcmVtZW1iZXIgdGhlIHBhc3N3b3JkLg==","QWNjb3VudCBjcmVhdGVkLiBDb25maXJtIHRoZSBsaW5rIHNlbnQgdG8geW91ciBlbWFpbCwgdGhlbiBzaWduIGluLg==","L2F1dGgvdjEvdG9rZW4/Z3JhbnRfdHlwZT1wYXNzd29yZA==","ZnpsX3JlbGVhc2U=","ZnpsX2Jsb2NrZWRUYWJz","L2F1dGgvdjEvbG9nb3V0","YWdhaW4=","b3V0MQ==","b3V0Mg==","a2V5ZG93bg==","RW50ZXI=","c2VydmljZVdvcmtlcg==","bG9hZA==","c3cuanM=","dHlwZQ==","cmVjb3Zlcnk=","YWNjZXNzX3Rva2Vu","ZXJyb3JfY29kZQ==","ZXJyb3JfZGVzY3JpcHRpb24=","VGhpcyByZXNldCBsaW5rIGhhcyBleHBpcmVkIG9yIHdhcyBhbHJlYWR5IHVzZWQuIFBsZWFzZSByZXF1ZXN0IGEgbmV3IG9uZS4=","Q2hlY2tpbmcgeW91ciBhY2Nlc3PigKY="];function _D(i){var b=atob(_T[i]);var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return new TextDecoder('utf-8').decode(u);}const CFG = { url:_D(0), key:_D(1), offlineDays: 30 };const $ = id => document.getElementById(id);
+const KS =_D(2), KD =_D(3);
 const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
-let S = null, mode = 'in', timer = null, poll = null, busy = false, tools = [], cur = null, offline = false, name = '';
+let S = null, mode =_D(4), timer = null, poll = null, busy = false, tools = [], cur = null, offline = false, name =_D(5);
 const frames = {}, vers = {}, upd = {};
-
 const device = () => { let d = ls.get(KD); if (!d || d.length < 16) { d = crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); ls.set(KD, d); } return d; };
 function el(t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }
-let tt; function toast(t) { const m = $('toast'); m.textContent = t; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => m.hidden = true, 3200); }
-
+let tt; function toast(t) { const m = $(_D(6)); m.textContent = t; m.hidden = false; clearTimeout(tt); tt = setTimeout(() => m.hidden = true, 3200); }
 async function api(path, o) {
-  o = o || {}; let r, t;
-  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), o.timeout || 15000);   /* weak network: give up instead of hanging forever */
-  try { r = await fetch(CFG.url + path, { method: 'POST', signal: ac.signal, headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (o.token || CFG.key) }, body: JSON.stringify(o.body || {}) }); t = await r.text(); }
-  catch (e) { const x = new Error(ac.signal.aborted ? 'Network is too slow' : 'No internet connection'); x.net = true; throw x; }
-  finally { clearTimeout(tm); }
-  let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
-  if (!r.ok) { const x = new Error((d && (d.msg || d.message || d.error_description || d.error)) || ('Error ' + r.status)); x.status = r.status; throw x; }
-  return d;
+o = o || {}; let r, t;
+const ac = new AbortController(), tm = setTimeout(() => ac.abort(), o.timeout || 15000);try { r = await fetch(CFG.url + path, { method:_D(7), signal: ac.signal, headers: { apikey: CFG.key,'Content-Type':_D(8), Authorization:_D(9)+ (o.token || CFG.key) }, body: JSON.stringify(o.body || {}) }); t = await r.text(); }
+catch (e) { const x = new Error(ac.signal.aborted ?'Network is too slow':_D(10)); x.net = true; throw x; }
+finally { clearTimeout(tm); }
+let d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+if (!r.ok) { const x = new Error((d && (d.msg || d.message || d.error_description || d.error)) || (_D(11)+ r.status)); x.status = r.status; throw x; }
+return d;
 }
-function save(d) { S = { access: d.access_token, refresh: d.refresh_token, exp: Math.floor(Date.now() / 1000) + (d.expires_in || 3600), email: (d.user && d.user.email) || (S && S.email) || '' }; ls.set(KS, JSON.stringify(S)); }
-function clear() { S = null; ls.set(KS, null); }
+function save(d) { S = { access: d.access_token, refresh: d.refresh_token, exp: Math.floor(Date.now()/1000) + (d.expires_in || 3600), email: (d.user && d.user.email) || (S && S.email) ||_D(5)}; ls.set(KS, JSON.stringify(S)); }
+function clear() { S = null; ls.set(KS, null); try { window.fzlGdForget && window.fzlGdForget(); } catch (e) {} }
 async function rpc(n, a, to) {
-  if (!S) throw new Error('Please sign in');
-  if (S.exp - Date.now() / 1000 < 90) { try { save(await api('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: S.refresh }, timeout: to })); } catch (e) { if (e.net) throw e; clear(); throw new Error('Please sign in'); } }
-  try { return await api('/rest/v1/rpc/' + n, { token: S.access, body: a || {}, timeout: to }); }
-  catch (e) { if (e.status === 401) { clear(); throw new Error('Please sign in'); } throw e; }
+if (!S) throw new Error(_D(12));
+if (S.exp - Date.now()/1000 < 90) { try { save(await api(_D(13), { body: { refresh_token: S.refresh }, timeout: to })); } catch (e) { if (e.net) throw e; clear(); throw new Error(_D(12)); } }
+try { return await api(_D(14)+ n, { token: S.access, body: a || {}, timeout: to }); }
+catch (e) { if (e.status === 401) { clear(); throw new Error(_D(12)); } throw e; }
 }
-
-const idb = () => new Promise((res, rej) => { const q = indexedDB.open('fzl2', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
-async function cget(k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } }
-async function cset(k, v) { try { const db = await idb(); const s = db.transaction('kv', 'readwrite').objectStore('kv'); v === null ? s.delete(k) : s.put(v, k); } catch (e) {} }
-async function cwipe() { try { const db = await idb(); db.transaction('kv', 'readwrite').objectStore('kv').clear(); } catch (e) {} }
-
-function view(v) { ['gate', 'dash', 'tool'].forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); }
-function msg(t, k) { $('msg').textContent = t || ''; $('msg').className = k || ''; }
-function showForm() { view('gate'); clearInterval(timer); $('form').hidden = false; $('wait').hidden = true; setMode(mode); }
+const idb = () => new Promise((res, rej) => { const q = indexedDB.open(_D(15), 1); q.onupgradeneeded = () => q.result.createObjectStore(_D(16)); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+async function cget(k) { try { const db = await idb(); return await new Promise(r => { const q = db.transaction(_D(16)).objectStore(_D(16)).get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); } catch (e) { return null; } }
+async function cset(k, v) { try { const db = await idb(); const s = db.transaction(_D(16),_D(17)).objectStore(_D(16)); v === null ? s.delete(k) : s.put(v, k); } catch (e) {} }
+async function cwipe() { try { const db = await idb(); db.transaction(_D(16),_D(17)).objectStore(_D(16)).clear(); } catch (e) {} }
+function view(v) { [_D(18),_D(19),_D(20)].forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); }
+function msg(t, k) { $(_D(21)).textContent = t ||_D(5); $(_D(21)).className = k ||_D(5); }
+function showForm() { view(_D(18)); clearInterval(timer); $(_D(22)).hidden = false; $(_D(23)).hidden = true; setMode(mode); }
 function showWait(icon, text, keep) {
-  view('gate'); $('form').hidden = true; $('wait').hidden = false; $('title').textContent = 'One moment'; $('sub').textContent = '';
-  $('force').hidden = true; $('wIcon').textContent = icon; $('wText').textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
+view(_D(18)); $(_D(22)).hidden = true; $(_D(23)).hidden = false; $(_D(24)).textContent =_D(25); $(_D(26)).textContent =_D(5);
+$(_D(27)).hidden = true; $(_D(28)).textContent = icon; $(_D(29)).textContent = text; clearInterval(timer); if (keep) timer = setInterval(() => check(true), 15000);
 }
 function setMode(m) {
-  mode = m; const up = m === 'up', fg = m === 'fg', rc = m === 'rec';
-  $('title').textContent = up ? 'Create your account' : fg ? 'Forgot password' : rc ? 'Set a new password' : 'Welcome back';
-  $('sub').textContent = up ? 'The owner will approve your account and choose which tools you can use.' : fg ? 'Enter your email. We will send you a link to set a new password.' : rc ? 'Choose a new password for your account.' : 'Sign in to open your tools.';
-  $('nameRow').hidden = !up; $('emRow').hidden = rc; $('pwRow').hidden = fg; $('fgRow').hidden = m !== 'in'; $('swRow').hidden = rc;
-  $('pwLbl').textContent = rc ? 'NEW PASSWORD' : 'PASSWORD';
-  $('go').textContent = up ? 'Create account' : fg ? 'Send reset link' : rc ? 'Save new password' : 'Sign in';
-  $('swText').textContent = up ? 'Already have an account?' : fg ? 'Remembered it?' : 'New here?'; $('sw').textContent = up || fg ? 'Sign in' : 'Create an account';
-  $('pass').setAttribute('autocomplete', up || rc ? 'new-password' : 'current-password');
+mode = m; const up = m ===_D(30), fg = m ===_D(31), rc = m ===_D(32);
+$(_D(24)).textContent = up ?'Create your account': fg ?'Forgot password': rc ?'Set a new password':_D(33);
+$(_D(26)).textContent = up ?'The owner will approve your account and choose which tools you can use.': fg ?'Enter your email. We will send you a link to set a new password.': rc ?'Choose a new password for your account.':_D(34);
+$(_D(35)).hidden = !up; $(_D(36)).hidden = rc; $(_D(37)).hidden = fg; $(_D(38)).hidden = m !==_D(4); $(_D(39)).hidden = rc;
+$(_D(40)).textContent = rc ?'NEW PASSWORD':_D(41);
+$(_D(42)).textContent = up ?'Create account': fg ?'Send reset link': rc ?'Save new password':_D(43);
+$(_D(44)).textContent = up ?'Already have an account?': fg ?'Remembered it?':_D(45); $(_D(46)).textContent = up || fg ?'Sign in':_D(47);
+$(_D(48)).setAttribute(_D(49), up || rc ?'new-password':_D(50));
 }
-
 function renderDash() {
-  const first = (name || (S ? S.email.split('@')[0] : '')).split(' ')[0];
-  $('hello').textContent = ''; $('hello').append('Welcome, ', Object.assign(el('em'), { textContent: first }));
-  $('who1').textContent = (offline ? '📴 Offline · ' : '') + (S ? S.email : '') + (syncTxt ? ' · ' + syncTxt : '');
-  const g = $('grid'); g.textContent = '';
-  tools.forEach((t, i) => {
-    const ok = t.allowed && t.version, c = el('button', 'tcard' + (t.allowed ? '' : ' locked')); c.style.animationDelay = i * 70 + 'ms';
-    if (!t.allowed) c.appendChild(el('span', 'lockbadge', '🔒'));
-    c.appendChild(el('div', 'ico', t.icon || '🧰')); c.appendChild(el('h3', '', t.name)); c.appendChild(el('p', '', t.description || ''));
-    const f = el('div', 'foot');
-    if (!t.allowed) f.appendChild(el('span', '', 'Locked · ask the owner for access'));
-    else if (!t.version) f.appendChild(el('span', '', 'Coming soon'));
-    else { f.appendChild(el('span', 'ver', 'v' + t.version)); f.appendChild(el('span', 'go', 'Open →')); }
-    c.appendChild(f);
-    c.onclick = () => ok ? openTool(t.id) : toast(t.allowed ? t.name + ' is not published yet.' : t.name + ' is locked. Ask the owner to unlock it.');
-    g.appendChild(c);
-  });
-  paintAct(); $('note').textContent = '';
-  if (!tools.some(t => t.allowed)) $('note').appendChild(el('div', 'empty', 'No tools are unlocked for your account yet. The owner will unlock them for you soon.'));
+const first = (name || (S ? S.email.split(_D(51))[0] :_D(5))).split(_D(52))[0];
+$(_D(53)).textContent =_D(5); $(_D(53)).append(_D(54), Object.assign(el(_D(55)), { textContent: first }));
+$(_D(56)).textContent = (offline ?'📴 Offline · ':_D(5)) + (S ? S.email :_D(5)) + (syncTxt ?_D(57)+ syncTxt :_D(5));
+const g = $(_D(58)); g.textContent =_D(5);
+tools.forEach((t, i) => {
+const ok = t.allowed && t.version, c = el(_D(59),_D(60)+ (t.allowed ?'':_D(61))); c.style.animationDelay = i * 70 +_D(62);
+if (!t.allowed) c.appendChild(el(_D(63),_D(64),_D(65)));
+c.appendChild(el(_D(66),_D(67), t.icon ||_D(68))); c.appendChild(el(_D(69),_D(5), t.name)); c.appendChild(el(_D(70),_D(5), t.description ||_D(5)));
+const f = el(_D(66),_D(71));
+if (!t.allowed) f.appendChild(el(_D(63),_D(5),_D(72)));
+else if (!t.version) f.appendChild(el(_D(63),_D(5),_D(73)));
+else { f.appendChild(el(_D(63),_D(74),_D(75)+ t.version)); f.appendChild(el(_D(63),_D(42),_D(76))); }
+c.appendChild(f);
+c.onclick = () => ok ? openTool(t.id) : toast(t.allowed ? t.name +' is not published yet.': t.name +_D(77));
+g.appendChild(c);
+});
+paintAct(); $(_D(78)).textContent =_D(5);
+if (!tools.some(t => t.allowed)) $(_D(78)).appendChild(el(_D(66),_D(79),_D(80)));
 }
-
 function renderBar() {
-  const b = $('tbar'); b.textContent = ''; const t = tools.find(x => x.id === cur); if (!t) return;
-  if (tools.length > 1) { const back = el('button', 'pill', '← All tools'); back.onclick = () => { cur = null; typing = false; renderDash(); view('dash'); applyKb(); }; b.appendChild(back); }
-  const sw = el('div', 'switch'), cb = el('button', 'pill', t.icon + ' ' + t.name + ' ▾'), menu = el('div', 'menu'); menu.hidden = true;
-  tools.forEach(x => { const m = el('button', x.id === cur ? 'on' : '', (x.allowed ? x.icon : '🔒') + '  ' + x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
-  cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
-  const sp = el('span', 'who', (offline ? '📴 Offline · ' : '') + (vers[cur] ? 'v' + vers[cur] : '') + (syncTxt ? ' · ' + syncTxt : '')); sp.style.marginRight = 'auto'; b.appendChild(sp);
-  if (upd[cur]) { const u = el('button', 'pill gold', '⬆ New version – update'); u.onclick = () => reloadTool(cur); b.appendChild(u); }
-  const o = el('button', 'pill', 'Sign out'); o.onclick = signOut; b.appendChild(o);
+const b = $(_D(81)); b.textContent =_D(5); const t = tools.find(x => x.id === cur); if (!t) return;
+if (tools.length > 1) { const back = el(_D(59),_D(82),_D(83)); back.onclick = () => { cur = null; typing = false; renderDash(); view(_D(19)); applyKb(); }; b.appendChild(back); }
+const sw = el(_D(66),_D(84)), cb = el(_D(59),_D(82), t.icon +_D(52)+ t.name +_D(85)), menu = el(_D(66),_D(86)); menu.hidden = true;
+tools.forEach(x => { const m = el(_D(59), x.id === cur ?'on':_D(5), (x.allowed ? x.icon :_D(65)) +_D(87)+ x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
+cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
+const sp = el(_D(63),_D(88), (offline ?'📴 Offline · ':_D(5)) + (vers[cur] ?_D(75)+ vers[cur] :_D(5)) + (syncTxt ?_D(57)+ syncTxt :_D(5))); sp.style.marginRight =_D(89); b.appendChild(sp);
+if (upd[cur]) { const u = el(_D(59),_D(90),_D(91)); u.onclick = () => reloadTool(cur); b.appendChild(u); }
+const o = el(_D(59),_D(82),_D(92)); o.onclick = signOut; b.appendChild(o);
 }
-document.addEventListener('click', () => { const m = document.querySelector('.menu'); if (m) m.hidden = true; });
+document.addEventListener(_D(93), () => { const m = document.querySelector(_D(94)); if (m) m.hidden = true; });
 async function getApp(t) {
-  const a = await cget('app:' + t.id), fresh = a && a.email === S.email;
-  if (offline) { if (fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) return a; throw new Error('No offline copy of ' + t.name); }
-  if (fresh && a.version === t.version) { a.ts = Date.now(); cset('app:' + t.id, a); return a; }
-  let d; try { d = await rpc('get_app', { p_device: device(), p_tool: t.id }, 20000); } catch (e) { if (e.net && fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; return a; } throw e; }   /* weak network while a newer version exists: open the saved copy */
-  const app = { version: d.version, label: d.label, html: d.html, email: S.email, ts: Date.now() }; await cset('app:' + t.id, app); return app;
+const a = await cget(_D(95)+ t.id), fresh = a && a.email === S.email;
+if (offline) { if (fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) return a; throw new Error(_D(96)+ t.name); }
+if (fresh && a.version === t.version) { a.ts = Date.now(); cset(_D(95)+ t.id, a); return a; }
+let d; try { d = await rpc(_D(97), { p_device: device(), p_tool: t.id }, 20000); } catch (e) { if (e.net && fresh && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; return a; } throw e; }const app = { version: d.version, label: d.label, html: d.html, email: S.email, ts: Date.now() }; await cset(_D(95)+ t.id, app); return app;
 }
 async function openTool(id) {
-  const t = tools.find(x => x.id === id); if (!t || !t.allowed) return;
-  cur = id; typing = false; view('tool'); renderBar(); applyKb();
-  if (!frames[id]) {
-    $('spin').hidden = false;
-    try { const app = await getApp(t), f = el('iframe'); f.title = t.name; f.hidden = true; $('frames').appendChild(f); frames[id] = f; vers[id] = app.version; f.onload = () => pushCfg(id); f.srcdoc = app.html; renderBar(); }
-    catch (e) { toast(e.message); cur = null; renderDash(); view('dash'); return; }
-  }
-  Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $('spin').hidden = true; hb();
+const t = tools.find(x => x.id === id); if (!t || !t.allowed) return;
+cur = id; typing = false; view(_D(20)); renderBar(); applyKb();
+if (!frames[id]) {
+$(_D(98)).hidden = false;
+try { const app = await getApp(t), f = el(_D(99)); f.title = t.name; f.hidden = true; $(_D(100)).appendChild(f); frames[id] = f; vers[id] = app.version; f.onload = () => pushCfg(id); f.srcdoc = app.html; renderBar(); }
+catch (e) { toast(e.message); cur = null; renderDash(); view(_D(19)); return; }
 }
-function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete hubReady[id]; delete vers[id]; delete upd[id]; cset('app:' + id, null); }
+Object.keys(frames).forEach(k => frames[k].hidden = +k !== cur); $(_D(98)).hidden = true; hb();
+}
+function dropTool(id) { if (frames[id]) { frames[id].remove(); delete frames[id]; } delete hubReady[id]; delete vers[id]; delete upd[id]; cset(_D(95)+ id, null); }
 function reloadTool(id) { dropTool(id); openTool(id); }
-
-const approved = l => (l || []).filter(t => t && t.allowed);   /* the client only ever sees tools the owner approved for them */
-async function setTools(list) { tools = approved(list); await cset('tools', { email: S.email, list: tools, name, ts: Date.now() }); }
+const approved = l => (l || []).filter(t => t && t.allowed);async function setTools(list) { tools = approved(list); await cset(_D(101), { email: S.email, list: tools, name, ts: Date.now() }); }
 async function check() {
-  if (busy) return; busy = true;
-  try {
-    if (!S) { showForm(); return; }
-    let c;
-    try { c = await rpc('check_access', { p_device: device() }, 8000); offline = false; }
-    catch (e) {
-      if (e.net) {
-        const a = await cget('tools');
-        if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = approved(a.list); name = a.name || ''; await loadBlocks(); start(); return; }
-        showWait('📡', 'No internet and no recent offline copy. Connect once and press "Check again".', false); return;
-      }
-      if (/Please sign in/.test(e.message)) { showForm(); return; }
-      throw e;
-    }
-    if (c.state === 'ok') { name = c.name || ''; try { await setTools(await rpc('my_tools', { p_device: device() }, 10000)); } catch (e) { if (!e.net) throw e; const a = await cget('tools'); if (a && a.email === S.email) { tools = approved(a.list); name = a.name || name; } else throw e; } await loadBlocks(); if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
-    else if (c.state === 'blocked') { await cwipe(); showWait('⛔', 'Your account is blocked. Please contact the owner.', false); }
-    else if (c.state === 'device') { await cwipe(); showWait('📱', 'This is a new device. The owner must approve it first. Your request has been sent.', true); }
-    else showWait('⏳', 'Your account is waiting for approval. This page checks automatically.', true);
-  } catch (e) { showWait('⚠️', e.message, false); }
-  finally { busy = false; }
+if (busy) return; busy = true;
+try {
+if (!S) { showForm(); return; }
+let c;
+try { c = await rpc(_D(102), { p_device: device() }, 8000); offline = false; }
+catch (e) {
+if (e.net) {
+const a = await cget(_D(101));
+if (a && a.email === S.email && Date.now() - a.ts < CFG.offlineDays * 864e5) { offline = true; tools = approved(a.list); name = a.name ||_D(5); await loadBlocks(); start(); return; }
+showWait(_D(103),_D(104), false); return;
+}
+if (/Please sign in/.test(e.message)) { showForm(); return; }
+throw e;
+}
+if (c.state ===_D(105)) { name = c.name ||_D(5); try { await setTools(await rpc(_D(106), { p_device: device() }, 10000)); } catch (e) { if (!e.net) throw e; const a = await cget(_D(101)); if (a && a.email === S.email) { tools = approved(a.list); name = a.name || name; } else throw e; } await loadBlocks(); if (!meta || meta.email !== S.email) metaLoad(); const L = await beat(false); if (L.ok === false) { showLock(L); return; } await syncSoon(8000); start(); }
+else if (c.state ===_D(107)) { await cwipe(); showWait(_D(108),_D(109), false); }
+else if (c.state ===_D(110)) { await cwipe(); showWait(_D(111),_D(112), true); }
+else showWait(_D(113),_D(114), true);
+} catch (e) { showWait(_D(115), e.message, false); }
+finally { busy = false; }
 }
 function start() {
-  clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000); if (!hbTimer) hbTimer = setInterval(hb, 20000);
-  const ok = tools.filter(t => t.allowed && t.version);
-  if (tools.length === 1 && ok.length === 1) { openTool(ok[0].id); const n = newOther()[0]; if (n) toast('🔔 ' + (n.edit_ts ? nm(n.edit_device, n.edit_label) + ' edited ' : nm(n.device, n.label) + ' opened ') + (n.tool_name || 'a tool') + ' · ' + when(n.edit_ts || n.ts)); } else { renderDash(); view('dash'); }
-  pickupShare();
+clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000); if (!hbTimer) hbTimer = setInterval(hb, 20000);
+const ok = tools.filter(t => t.allowed && t.version);
+if (tools.length === 1 && ok.length === 1) { openTool(ok[0].id); const n = newOther()[0]; if (n) toast(_D(116)+ (n.edit_ts ? nm(n.edit_device, n.edit_label) +' edited ': nm(n.device, n.label) +_D(117)) + (n.tool_name ||_D(118)) +_D(57)+ when(n.edit_ts || n.ts)); } else { renderDash(); view(_D(19)); }
+pickupShare();
 }
 async function recheck() {
-  if (!S || offline || !$('gate').hidden) return;
-  try {
-    const c = await rpc('check_access', { p_device: device() }, 8000);
-    if (c.state !== 'ok') { await cwipe(); location.reload(); return; }
-    const nt = await rpc('my_tools', { p_device: device() }); let kicked = false;
-    nt.forEach(n => {
-      if (!n.allowed && (frames[n.id] || cur === n.id)) { dropTool(n.id); if (cur === n.id) { cur = null; kicked = true; } }
-      if (n.allowed && vers[n.id] && n.version && n.version !== vers[n.id]) upd[n.id] = true;
-    });
-    await setTools(nt); await loadBlocks(); Object.keys(frames).forEach(pushCfg); renderDash();
-    if (kicked) { view('dash'); toast('Access to that tool was removed by the owner.'); } else if (cur) renderBar();
-  } catch (e) { /* offline: keep working */ }
-}
-/* ====== CLOUD SYNC + ONE-DEVICE-AT-A-TIME + LAST-ACTIVITY NOTICE ======
-   Every tool's saved data (localStorage keys not starting with "fzl_") follows the user's account, for all current and future tools.
-   Only one device can be active per account; the other one is paused until it signs out (or takes over). ====== */
-const KM = 'fzl_syncmeta';
-let meta = null, syncing = false, syncTxt = '', syncWarned = false, syncTimer = null, hbTimer = null;
-let lockedOut = false, act = [], editTool = null, seenAt = +(ls.get('fzl_seen') || 0);
-const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length + ':' + h; };
-const mine = k => !!k && k.indexOf('fzl_') !== 0;
-const devLabel = () => { const u = navigator.userAgent; if (/iPhone/i.test(u)) return 'iPhone'; if (/iPad/i.test(u)) return 'iPad'; if (/Android/i.test(u)) return /Mobile/i.test(u) ? 'Android phone' : 'Android tablet'; if (/Windows/i.test(u)) return 'Windows laptop/PC'; if (/Macintosh|Mac OS/i.test(u)) return 'Mac'; if (/Linux|CrOS/i.test(u)) return 'Linux laptop/PC'; return 'Other device'; };
-const when = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const ago = (b, n) => { const s = Math.max(0, Math.round((n - b) / 1000)); return s < 60 ? s + ' sec ago' : Math.round(s / 60) + ' min ago'; };
-
+if (!S || offline || !$(_D(18)).hidden) return;
+try {
+const c = await rpc(_D(102), { p_device: device() }, 8000);
+if (c.state !==_D(105)) { await cwipe(); location.reload(); return; }
+const nt = await rpc(_D(106), { p_device: device() }); let kicked = false;
+nt.forEach(n => {
+if (!n.allowed && (frames[n.id] || cur === n.id)) { dropTool(n.id); if (cur === n.id) { cur = null; kicked = true; } }
+if (n.allowed && vers[n.id] && n.version && n.version !== vers[n.id]) upd[n.id] = true;
+});
+await setTools(nt); await loadBlocks(); Object.keys(frames).forEach(pushCfg); renderDash();
+if (kicked) { view(_D(19)); toast(_D(119)); } else if (cur) renderBar();
+} catch (e) {}
+}const KM =_D(120);
+let meta = null, syncing = false, syncTxt =_D(5), syncWarned = false, syncTimer = null, hbTimer = null;
+let lockedOut = false, act = [], editTool = null, seenAt = +(ls.get(_D(121)) || 0);
+const hsh = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return s.length +_D(122)+ h; };
+const mine = k => !!k && k.indexOf(_D(123)) !== 0;
+const devLabel = () => { const u = navigator.userAgent; if (/iPhone/i.test(u)) return _D(124); if (/iPad/i.test(u)) return _D(125); if (/Android/i.test(u)) return/Mobile/i.test(u) ?'Android phone':_D(126); if (/Windows/i.test(u)) return _D(127); if (/Macintosh|Mac OS/i.test(u)) return _D(128); if (/Linux|CrOS/i.test(u)) return _D(129); return _D(130); };
+const when = t => new Date(t).toLocaleString([], { day:_D(131), month:_D(132), hour:_D(133), minute:_D(133)});
+const ago = (b, n) => { const s = Math.max(0, Math.round((n - b)/1000)); return s < 60 ? s +' sec ago': Math.round(s/60) +_D(134); };
 function metaLoad() {
-  try { meta = JSON.parse(ls.get(KM) || 'null'); } catch (e) { meta = null; }
-  if (!meta || meta.email !== (S && S.email)) {
-    if (meta && meta.h) Object.keys(meta.h).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); /* another account signed in here: remove the previous account's synced data */
-    meta = { email: S ? S.email : '', since: 0, init: 0, ts: {}, h: {}, pend: {} };
-  }
+try { meta = JSON.parse(ls.get(KM) ||_D(135)); } catch (e) { meta = null; }
+if (!meta || meta.email !== (S && S.email)) {
+if (meta && meta.h) Object.keys(meta.h).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });meta = { email: S ? S.email :_D(5), since: 0, init: 0, ts: {}, h: {}, pend: {} };
+}
 }
 function metaSave() { ls.set(KM, JSON.stringify(meta)); }
 function localAll() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
 function detect() {
-  const loc = localAll(), now = Date.now(); let n = 0;
-  Object.keys(loc).forEach(k => { const h = hsh(loc[k]); if (meta.h[k] !== h) { meta.h[k] = h; meta.ts[k] = now; meta.pend[k] = now; n++; } });
-  Object.keys(meta.h).forEach(k => { if (!(k in loc)) { delete meta.h[k]; meta.ts[k] = now; meta.pend[k] = now; n++; } });
-  return n;
+const loc = localAll(), now = Date.now(); let n = 0;
+Object.keys(loc).forEach(k => { const h = hsh(loc[k]); if (meta.h[k] !== h) { meta.h[k] = h; meta.ts[k] = now; meta.pend[k] = now; n++; } });
+Object.keys(meta.h).forEach(k => { if (!(k in loc)) { delete meta.h[k]; meta.ts[k] = now; meta.pend[k] = now; n++; } });
+return n;
 }
 function applyIn(items) {
-  let n = 0; const loc = localAll();
-  items.forEach(it => {
-    if (!mine(it.k) || (meta.ts[it.k] || 0) >= it.ts) return;
-    try {
-      if (it.del) { if (it.k in loc) { localStorage.removeItem(it.k); n++; } delete meta.h[it.k]; }
-      else if (loc[it.k] !== it.v) {
-        if (it.k in loc && (!meta.h[it.k] || meta.pend[it.k])) { try { localStorage.setItem('fzl_bak_' + it.k, loc[it.k]); } catch (e) {} } /* keep a backup of whatever is being replaced */
-        localStorage.setItem(it.k, it.v); meta.h[it.k] = hsh(it.v); n++;
-      } else meta.h[it.k] = hsh(it.v);
-    } catch (e) { return; }
-    meta.ts[it.k] = it.ts; delete meta.pend[it.k];
-  });
-  return n;
-}
-
-/* ---- one device at a time ---- */
-async function beat(force) {
-  if (!S || offline) return { ok: true, skip: true };
-  const tid = force ? null : (editTool != null ? editTool : (cur != null && !document.hidden ? cur : null));
-  const t = tid != null ? tools.find(x => x.id === tid) : null, ed = !force && editTool != null && !!t;
-  try {
-    const r = await rpc('fzl_beat', { p_device: device(), p_label: devLabel(), p_tool: t ? String(t.id) : null, p_tool_name: t ? t.name : null, p_edited: ed, p_force: !!force });
-    if (ed) editTool = null;
-    if (r && r.act) { act = r.act; paintAct(); }
-    if (r && r.ok) { lockedOut = false; ls.set('fzl_seen', String(Date.now())); }
-    return r || { ok: true };
-  } catch (e) { return { ok: true, err: e }; }   /* no internet or server not ready: never lock a client out because of that */
-}
+let n = 0; const loc = localAll();
+items.forEach(it => {
+if (!mine(it.k) || (meta.ts[it.k] || 0) >= it.ts) return;
+try {
+if (it.del) { if (it.k in loc) { localStorage.removeItem(it.k); n++; } delete meta.h[it.k]; }
+else if (loc[it.k] !== it.v) {
+if (it.k in loc && (!meta.h[it.k] || meta.pend[it.k])) { try { localStorage.setItem(_D(136)+ it.k, loc[it.k]); } catch (e) {} }localStorage.setItem(it.k, it.v); meta.h[it.k] = hsh(it.v); n++;
+} else meta.h[it.k] = hsh(it.v);
+} catch (e) { return; }
+meta.ts[it.k] = it.ts; delete meta.pend[it.k];
+});
+return n;
+}async function beat(force) {
+if (!S || offline) return { ok: true, skip: true };
+const tid = force ? null : (editTool != null ? editTool : (cur != null && !document.hidden ? cur : null));
+const t = tid != null ? tools.find(x => x.id === tid) : null, ed = !force && editTool != null && !!t;
+try {
+const r = await rpc(_D(137), { p_device: device(), p_label: devLabel(), p_tool: t ? String(t.id) : null, p_tool_name: t ? t.name : null, p_edited: ed, p_force: !!force });
+if (ed) editTool = null;
+if (r && r.act) { act = r.act; paintAct(); }
+if (r && r.ok) { lockedOut = false; ls.set(_D(121), String(Date.now())); }
+return r || { ok: true };
+} catch (e) { return { ok: true, err: e }; }}
 async function hb() { if (!S || offline || lockedOut || !meta) return; const r = await beat(false); if (r.ok === false) showLock(r); }
 function showLock(r) {
-  lockedOut = true; clearInterval(timer);
-  showWait('🔒', 'This account is open on ' + (r.label || 'another device') + (r.beat && r.now ? ' (active ' + ago(r.beat, r.now) + ')' : '') + '. Only one device can work at a time, so your data stays safe. Sign out there, or press the button below to continue here.', false);
-  $('force').hidden = false;
-}
-
-/* ---- "who worked on which tool" notice ---- */
-const nm = (d, l) => d === device() ? 'this device' : (l || 'another device');
+lockedOut = true; clearInterval(timer);
+showWait(_D(65),_D(138)+ (r.label ||_D(139)) + (r.beat && r.now ?_D(140)+ ago(r.beat, r.now) +')':_D(5)) +_D(141), false);
+$(_D(27)).hidden = false;
+}const nm = (d, l) => d === device() ?'this device': (l ||_D(139));
 const isNew = a => (a.edit_ts && a.edit_device && a.edit_device !== device() && a.edit_ts > seenAt) || (a.ts && a.device && a.device !== device() && a.ts > seenAt);
 const newOther = () => act.filter(isNew);
 function paintAct() {
-  const box = $('act'); if (!box) return; box.textContent = '';
-  const list = act.slice().sort((a, b) => Math.max(b.ts || 0, b.edit_ts || 0) - Math.max(a.ts || 0, a.edit_ts || 0)).slice(0, 4);
-  if (!list.length) return;
-  const any = list.some(isNew), h = el('div', 'actbox');
-  h.appendChild(el('div', 'acth', any ? '🔔 Work was done on your other device' : '🕘 Recent activity'));
-  list.forEach(a => {
-    const p = [];
-    if (a.edit_ts) p.push('✏️ edited on ' + nm(a.edit_device, a.edit_label) + ', ' + when(a.edit_ts));
-    if (!a.edit_ts || (a.device !== a.edit_device && a.ts > a.edit_ts)) p.push('👁 opened on ' + nm(a.device, a.label) + ', ' + when(a.ts));
-    const r = el('div', 'actr' + (isNew(a) ? ' new' : '')); r.append(el('b', '', (a.tool_name || 'Tool') + ': '), document.createTextNode(p.join(' · ') + (isNew(a) ? '  🆕' : ''))); h.appendChild(r);
-  });
-  const x = el('button', 'x', '✕'); x.onclick = () => { seenAt = Date.now(); paintAct(); }; h.appendChild(x);
-  box.appendChild(h);
+const box = $(_D(142)); if (!box) return; box.textContent =_D(5);
+const list = act.slice().sort((a, b) => Math.max(b.ts || 0, b.edit_ts || 0) - Math.max(a.ts || 0, a.edit_ts || 0)).slice(0, 4);
+if (!list.length) return;
+const any = list.some(isNew), h = el(_D(66),_D(143));
+h.appendChild(el(_D(66),_D(144), any ?'🔔 Work was done on your other device':_D(145)));
+list.forEach(a => {
+const p = [];
+if (a.edit_ts) p.push(_D(146)+ nm(a.edit_device, a.edit_label) +_D(147)+ when(a.edit_ts));
+if (!a.edit_ts || (a.device !== a.edit_device && a.ts > a.edit_ts)) p.push(_D(148)+ nm(a.device, a.label) +_D(147)+ when(a.ts));
+const r = el(_D(66),_D(149)+ (isNew(a) ?' new':_D(5))); r.append(el(_D(150),_D(5), (a.tool_name ||_D(151)) +_D(152)), document.createTextNode(p.join(_D(57)) + (isNew(a) ?'  🆕':_D(5)))); h.appendChild(r);
+});
+const x = el(_D(59),_D(153),_D(154)); x.onclick = () => { seenAt = Date.now(); paintAct(); }; h.appendChild(x);
+box.appendChild(h);
 }
 function paintSync() {
-  const a = $('who1'); if (a && S) a.textContent = (offline ? '📴 Offline · ' : '') + S.email + (syncTxt ? ' · ' + syncTxt : '');
-  const w = document.querySelector('#tbar .who'); if (w) w.textContent = (offline ? '📴 Offline · ' : '') + (cur && vers[cur] ? 'v' + vers[cur] : '') + (syncTxt ? ' · ' + syncTxt : '');
+const a = $(_D(56)); if (a && S) a.textContent = (offline ?'📴 Offline · ':_D(5)) + S.email + (syncTxt ?_D(57)+ syncTxt :_D(5));
+const w = document.querySelector(_D(155)); if (w) w.textContent = (offline ?'📴 Offline · ':_D(5)) + (cur && vers[cur] ?_D(75)+ vers[cur] :_D(5)) + (syncTxt ?_D(57)+ syncTxt :_D(5));
+}async function sync() {
+if (!S || offline || syncing || lockedOut) return; syncing = true;
+try {
+if (!meta || meta.email !== S.email) metaLoad();
+let r, changed = 0; const first = !meta.init;
+if (first) { r = await rpc(_D(156), { p_since: 0, p_items: [], p_device: device() }); applyIn(r.items || []); meta.since = r.now - 5000; meta.init = 1; metaSave(); }
+const nch = detect(); if (!first && nch && cur != null) editTool = cur;
+const loc = localAll(), keys = Object.keys(meta.pend), batches = []; let cb = [], size = 0;
+keys.forEach(k => { const it = k in loc ? { k, v: loc[k], ts: meta.pend[k] } : { k, del: true, ts: meta.pend[k] }; const sz = (it.v ||_D(5)).length + 80; if (cb.length && size + sz > 900000) { batches.push(cb); cb = []; size = 0; } cb.push(it); size += sz; });
+if (cb.length || !batches.length) batches.push(cb);
+for (const b of batches) {
+r = await rpc(_D(156), { p_since: meta.since, p_items: b, p_device: device() });
+b.forEach(it => { if (meta.pend[it.k] === it.ts) delete meta.pend[it.k]; });
+changed += applyIn(r.items || []); metaSave();
 }
-
-/* ---- sync ---- */
-async function sync() {
-  if (!S || offline || syncing || lockedOut) return; syncing = true;
-  try {
-    if (!meta || meta.email !== S.email) metaLoad();
-    let r, changed = 0; const first = !meta.init;
-    if (first) { r = await rpc('fzl_sync', { p_since: 0, p_items: [], p_device: device() }); applyIn(r.items || []); meta.since = r.now - 5000; meta.init = 1; metaSave(); }
-    const nch = detect(); if (!first && nch && cur != null) editTool = cur;
-    const loc = localAll(), keys = Object.keys(meta.pend), batches = []; let cb = [], size = 0;
-    keys.forEach(k => { const it = k in loc ? { k, v: loc[k], ts: meta.pend[k] } : { k, del: true, ts: meta.pend[k] }; const sz = (it.v || '').length + 80; if (cb.length && size + sz > 900000) { batches.push(cb); cb = []; size = 0; } cb.push(it); size += sz; });
-    if (cb.length || !batches.length) batches.push(cb);
-    for (const b of batches) {
-      r = await rpc('fzl_sync', { p_since: meta.since, p_items: b, p_device: device() });
-      b.forEach(it => { if (meta.pend[it.k] === it.ts) delete meta.pend[it.k]; });
-      changed += applyIn(r.items || []); metaSave();
-    }
-    meta.since = r.now - 5000; metaSave();
-    syncTxt = '☁ ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); syncWarned = false;
-    if (changed && Object.keys(frames).length) toast('Data updated from your other device. Reopen the tool to see it.');
-  } catch (e) {
-    if (e.net) syncTxt = '☁ waiting for internet';
-    else if (/LOCKED/.test(e.message)) { syncTxt = ''; const r = await beat(false); if (r.ok === false) showLock(r); }
-    else if (/please sign in/i.test(e.message)) syncTxt = '';
-    else { syncTxt = '⚠ sync not working'; if (!syncWarned) { syncWarned = true; toast('Cloud sync problem: ' + e.message); } }
-  } finally { syncing = false; paintSync(); }
+meta.since = r.now - 5000; metaSave();
+syncTxt =_D(157)+ new Date().toLocaleTimeString([], { hour:_D(133), minute:_D(133)}); syncWarned = false;
+if (changed && Object.keys(frames).length) toast(_D(158));
+} catch (e) {
+if (e.net) syncTxt =_D(159);
+else if (/LOCKED/.test(e.message)) { syncTxt =_D(5); const r = await beat(false); if (r.ok === false) showLock(r); }
+else if (/please sign in/i.test(e.message)) syncTxt =_D(5);
+else { syncTxt =_D(160); if (!syncWarned) { syncWarned = true; toast(_D(161)+ e.message); } }
+} finally { syncing = false; paintSync(); }
 }
 const syncSoon = ms => Promise.race([sync(), new Promise(r => setTimeout(r, ms))]);
-document.addEventListener('visibilitychange', () => { hb().then(sync); });
-window.addEventListener('online', () => { hb().then(sync); });
-window.addEventListener('pagehide', () => sync());
-$('force').onclick = async () => { const r = await beat(true); if (r.ok === false) showLock(r); else { $('force').hidden = true; check(); } };
-
-/* ====== PHONE KEYBOARD + "SHARE TO ORDER HUB" (WhatsApp -> Share -> this app) ======
-   - While you type inside a tool, this top bar steps aside and the tool is fitted exactly into the area above the keyboard,
-     so the search box and the results are visible without scrolling.
-   - Files / text shared to this app arrive through sw.js (share-target-sw.js); they are handed to the Order Hub tool. */
-const ORI = location.protocol.startsWith('http') ? location.origin : '*';
+document.addEventListener(_D(162), () => { hb().then(sync); });
+window.addEventListener(_D(163), () => { hb().then(sync); });
+window.addEventListener(_D(164), () => sync());
+$(_D(27)).onclick = async () => { const r = await beat(true); if (r.ok === false) showLock(r); else { $(_D(27)).hidden = true; check(); } };const ORI = location.protocol.startsWith(_D(165)) ? location.origin :_D(166);
 let typing = false, pendingShare = null;
-const hubReady = {};
-/* tabs the owner blocked for this user, per tool: { toolId: ['tabId', ...] } (sent to each tool as fzl-config) */
-let blocks = {};
+const hubReady = {};let blocks = {};
 async function loadBlocks() {
-  try {
-    const r = await rpc('my_tab_blocks', { p_device: device() }, 8000), b = {};
-    (r || []).forEach(x => { b[String(x.tool_id)] = x.blocked_tabs || []; });
-    blocks = b; await cset('blocks', { email: S.email, blocks: b });
-  } catch (e) {
-    if (e.net) { const a = await cget('blocks'); if (a && a.email === S.email) blocks = a.blocks || {}; }
-  }
+try {
+const r = await rpc(_D(167), { p_device: device() }, 8000), b = {};
+(r || []).forEach(x => { b[String(x.tool_id)] = x.blocked_tabs || []; });
+blocks = b; await cset(_D(168), { email: S.email, blocks: b });
+} catch (e) {
+if (e.net) { const a = await cget(_D(168)); if (a && a.email === S.email) blocks = a.blocks || {}; }
+}
 }
 function pushCfg(id) {
-  const f = frames[id];
-  if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'fzl-config', blockedTabs: blocks[String(id)] || [] }, ORI);
+const f = frames[id];
+if (f && f.contentWindow) f.contentWindow.postMessage({ type:_D(169), blockedTabs: blocks[String(id)] || [] }, ORI);
 }
 function applyKb() {
-  const vv = window.visualViewport, root = document.documentElement;
-  if (vv) { root.style.setProperty('--vvh', vv.height + 'px'); root.style.setProperty('--vvt', vv.offsetTop + 'px'); }
-  const shrunk = vv ? (window.innerHeight - vv.height > 120) : false;
-  root.classList.toggle('kbopen', (shrunk || typing) && !$('tool').hidden);
+const vv = window.visualViewport, root = document.documentElement;
+if (vv) { root.style.setProperty(_D(170), vv.height +_D(171)); root.style.setProperty(_D(172), vv.offsetTop +_D(171)); }
+const shrunk = vv ? (window.innerHeight - vv.height > 120) : false;
+root.classList.toggle(_D(173), (shrunk || typing) && !$(_D(20)).hidden);
 }
-if (window.visualViewport) { window.visualViewport.addEventListener('resize', applyKb); window.visualViewport.addEventListener('scroll', applyKb); }
-window.addEventListener('resize', applyKb);
+if (window.visualViewport) { window.visualViewport.addEventListener(_D(174), applyKb); window.visualViewport.addEventListener(_D(175), applyKb); }
+window.addEventListener(_D(174), applyKb);
 const frameId = src => Object.keys(frames).find(k => frames[k].contentWindow === src);
-window.addEventListener('message', e => {
-  const id = frameId(e.source); if (id === undefined) return;
-  const d = e.data || {};
-  if (d.type === 'fzl-hub-ready') { hubReady[id] = true; pushCfg(id); deliverShare(); }
-  else if (d.type === 'fzl-typing') { typing = !!d.on; applyKb(); }
+window.addEventListener(_D(176), e => {
+const id = frameId(e.source); if (id === undefined) return;
+const d = e.data || {};
+if (d.type ===_D(177)) { hubReady[id] = true; pushCfg(id); deliverShare(); }
+else if (d.type ===_D(178)) { typing = !!d.on; applyKb(); }
 });
 function deliverShare() {
-  if (!pendingShare) return;
-  const id = pendingShare.tool, f = frames[id]; if (!f || !hubReady[id]) return;
-  const p = pendingShare; pendingShare = null;
-  f.contentWindow.postMessage({ type: 'fzl-share', files: p.files, text: p.text }, ORI);
+if (!pendingShare) return;
+const id = pendingShare.tool, f = frames[id]; if (!f || !hubReady[id]) return;
+const p = pendingShare; pendingShare = null;
+f.contentWindow.postMessage({ type:_D(179), files: p.files, text: p.text }, ORI);
 }
 async function pickupShare() {
-  try {
-    if (!('caches' in window)) return;
-    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-    const base = reg ? reg.scope : location.href;
-    const c = await caches.open('fzl-share'), mr = await c.match(new URL('__share/meta', base).href);
-    if (!mr) return;
-    const meta = await mr.json(), files = [];
-    for (const m of (meta.files || [])) { const r = await c.match(new URL(m.key, base).href); if (r) files.push(new File([await r.blob()], m.name, { type: m.type || '' })); }
-    await caches.delete('fzl-share');
-    if (location.search.indexOf('shared=') > -1) history.replaceState(null, '', location.pathname + location.hash);
-    if (!files.length && !(meta.text || '').trim()) return;
-    const hub = tools.find(t => t.allowed && t.version && /order/i.test(t.name));
-    if (!hub) { toast('Order Hub is not available on this account, so the shared item was not opened.'); return; }
-    pendingShare = { tool: hub.id, files, text: meta.text || '' };
-    toast('📥 Shared item received · opening ' + hub.name);
-    if (cur !== hub.id) openTool(hub.id);
-    deliverShare();
-    setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast('Order Hub could not take the shared item. Please update Order Hub to the latest version.'); }, 20000);
-  } catch (e) { /* sharing is optional: never break the app because of it */ }
+try {
+if (!(_D(180)in window)) return;
+const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+const base = reg ? reg.scope : location.href;
+const c = await caches.open(_D(179)), mr = await c.match(new URL(_D(181), base).href);
+if (!mr) return;
+const meta = await mr.json(), files = [];
+for (const m of (meta.files || [])) { const r = await c.match(new URL(m.key, base).href); if (r) files.push(new File([await r.blob()], m.name, { type: m.type ||_D(5)})); }
+await caches.delete(_D(179));
+if (location.search.indexOf(_D(182)) > -1) history.replaceState(null,_D(5), location.pathname + location.hash);
+if (!files.length && !(meta.text ||_D(5)).trim()) return;
+const hub = tools.find(t => t.allowed && t.version &&/order/i.test(t.name));
+if (!hub) { toast(_D(183)); return; }
+pendingShare = { tool: hub.id, files, text: meta.text ||_D(5)};
+toast(_D(184)+ hub.name);
+if (cur !== hub.id) openTool(hub.id);
+deliverShare();
+setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast(_D(185)); }, 20000);
+} catch (e) {}
 }
-
 async function submit() {
-  if (busy) return;
-  if (mode === 'fg') {
-    const em = $('email').value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return msg('Enter a valid email address.', 'bad');
-    $('go').disabled = true; msg('Sending…');
-    try { await api('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { body: { email: em } }); msg('If this email has an account, a reset link is on its way. Check your inbox and spam folder.', 'ok'); }
-    catch (e) { msg(e.message, 'bad'); } finally { $('go').disabled = false; } return;
-  }
-  if (mode === 'rec') {
-    const pw = $('pass').value; if (pw.length < 6) return msg('Password must be at least 6 characters.', 'bad');
-    $('go').disabled = true; msg('Saving…');
-    try {
-      const rr = await fetch(CFG.url + '/auth/v1/user', { method: 'PUT', headers: { apikey: CFG.key, 'Content-Type': 'application/json', Authorization: 'Bearer ' + RT }, body: JSON.stringify({ password: pw }) });
-      const dd = await rr.json().catch(() => ({})); if (!rr.ok) throw new Error(dd.msg || dd.message || dd.error_description || 'Could not save the password. The link may have expired.');
-      RT = null; $('pass').value = ''; setMode('in'); msg('Password changed. Please sign in with your new password.', 'ok');
-    } catch (e) { msg(e.message, 'bad'); } finally { $('go').disabled = false; } return;
-  }
-  const email = $('email').value.trim(), pass = $('pass').value, nm = $('name').value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.', 'bad');
-  if (pass.length < 6) return msg('Password must be at least 6 characters.', 'bad');
-  if (mode === 'up' && !nm) return msg('Enter your full name.', 'bad');
-  const btn = $('go'); btn.disabled = true; msg(mode === 'up' ? 'Creating your account…' : 'Signing in…');
-  try {
-    if (mode === 'up') {
-      const d = await api('/auth/v1/signup', { body: { email, password: pass, data: { full_name: nm } } });
-      const ids = d && (d.identities || (d.user && d.user.identities));
-      if (Array.isArray(ids) && !ids.length) { setMode('in'); msg('This email already has an account. Sign in, or tap "Forgot password?" if you do not remember the password.', 'bad'); return; }
-      if (d && d.access_token) save(d); else { msg('Account created. Confirm the link sent to your email, then sign in.', 'ok'); setMode('in'); return; }
-    } else save(await api('/auth/v1/token?grant_type=password', { body: { email, password: pass } }));
-    $('pass').value = ''; msg(''); await check();
-  } catch (e) { if (/already.*regist/i.test(e.message)) { setMode('in'); msg('This email already has an account. Sign in, or tap "Forgot password?" if you do not remember the password.', 'bad'); } else msg(/invalid login/i.test(e.message) ? 'Wrong email or password. Tap "Forgot password?" if you need to reset it.' : e.message, 'bad'); }
-  finally { btn.disabled = false; }
+if (busy) return;
+if (mode ===_D(31)) {
+const em = $(_D(186)).value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) return msg(_D(187),_D(188));
+$(_D(42)).disabled = true; msg(_D(189));
+try { await api(_D(190)+ encodeURIComponent(location.origin + location.pathname), { body: { email: em } }); msg(_D(191),_D(105)); }
+catch (e) { msg(e.message,_D(188)); } finally { $(_D(42)).disabled = false; } return;
 }
-async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc('fzl_release', { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); ls.set('fzl_blockedTabs', null); if (t) { try { await api('/auth/v1/logout', { token: t }); } catch (e) {} } location.reload(); }
-
-$('fg').onclick = () => { msg(''); setMode('fg'); }; $('go').onclick = submit; $('sw').onclick = () => { msg(''); setMode(mode === 'in' ? 'up' : 'in'); };
-$('again').onclick = () => check(); $('out1').onclick = signOut; $('out2').onclick = signOut;
-['email', 'pass', 'name'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submit(); }));
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-try { S = JSON.parse(ls.get(KS) || 'null'); } catch (e) { S = null; }
-let RT = null, RE = '';
-(function () { const q = new URLSearchParams(location.hash.slice(1)); if (q.get('type') === 'recovery' && q.get('access_token')) RT = q.get('access_token'); else if (q.get('error_code') || q.get('error_description')) RE = 'This reset link has expired or was already used. Please request a new one.'; if (RT || RE) history.replaceState(null, '', location.pathname); })();
-if (RT) { showForm(); setMode('rec'); } else if (RE) { showForm(); setMode('fg'); msg(RE, 'bad'); }
-else if (S && S.access) { showWait('⏳', 'Checking your access…', false); check(); } else showForm();
-window.addEventListener('online', () => { if (offline && S) { offline = false; check(); } });
-</script>
-<script>
-/* WhatsApp: mobile par seedha app khole (open-link prompt ke baghair), desktop par wa.me */
-document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a.wa');
-  if (!a) return;
-  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-  e.preventDefault();
-  var fallback = 'https://wa.me/923213227468', t;
-  var cancel = function () { clearTimeout(t); };
-  document.addEventListener('visibilitychange', function () { if (document.hidden) cancel(); }, { once: true });
-  window.addEventListener('pagehide', cancel, { once: true });
-  window.location.href = 'whatsapp://send?phone=923213227468';
-  t = setTimeout(function () { if (!document.hidden) window.location.href = fallback; }, 1800);
+if (mode ===_D(32)) {
+const pw = $(_D(48)).value; if (pw.length < 6) return msg(_D(192),_D(188));
+$(_D(42)).disabled = true; msg(_D(193));
+try {
+const rr = await fetch(CFG.url +_D(194), { method:_D(195), headers: { apikey: CFG.key,'Content-Type':_D(8), Authorization:_D(9)+ RT }, body: JSON.stringify({ password: pw }) });
+const dd = await rr.json().catch(() => ({})); if (!rr.ok) throw new Error(dd.msg || dd.message || dd.error_description ||_D(196));
+RT = null; $(_D(48)).value =_D(5); setMode(_D(4)); msg(_D(197),_D(105));
+} catch (e) { msg(e.message,_D(188)); } finally { $(_D(42)).disabled = false; } return;
+}
+const email = $(_D(186)).value.trim(), pass = $(_D(48)).value, nm = $(_D(198)).value.trim();
+if (!/^\S+@\S+\.\S+$/.test(email)) return msg(_D(187),_D(188));
+if (pass.length < 6) return msg(_D(192),_D(188));
+if (mode ===_D(30)&& !nm) return msg(_D(199),_D(188));
+const btn = $(_D(42)); btn.disabled = true; msg(mode ===_D(30)?'Creating your account…':_D(200));
+try {
+if (mode ===_D(30)) {
+const d = await api(_D(201), { body: { email, password: pass, data: { full_name: nm } } });
+const ids = d && (d.identities || (d.user && d.user.identities));
+if (Array.isArray(ids) && !ids.length) { setMode(_D(4)); msg(_D(202),_D(188)); return; }
+if (d && d.access_token) save(d); else { msg(_D(203),_D(105)); setMode(_D(4)); return; }
+} else save(await api(_D(204), { body: { email, password: pass } }));
+$(_D(48)).value =_D(5); msg(_D(5)); await check();
+} catch (e) { if (/already.*regist/i.test(e.message)) { setMode(_D(4)); msg(_D(202),_D(188)); } else msg(/invalid login/i.test(e.message) ?'Wrong email or password. Tap "Forgot password?" if you need to reset it.': e.message,_D(188)); }
+finally { btn.disabled = false; }
+}
+async function signOut() { try { await syncSoon(5000); if (S && !lockedOut) await Promise.race([rpc(_D(205), { p_device: device() }), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} const t = S && S.access; clear(); await cwipe(); ls.set(_D(206), null); if (t) { try { await api(_D(207), { token: t }); } catch (e) {} } location.reload(); }
+$(_D(31)).onclick = () => { msg(_D(5)); setMode(_D(31)); }; $(_D(42)).onclick = submit; $(_D(46)).onclick = () => { msg(_D(5)); setMode(mode ===_D(4)?'up':_D(4)); };
+$(_D(208)).onclick = () => check(); $(_D(209)).onclick = signOut; $(_D(210)).onclick = signOut;
+[_D(186),_D(48),_D(198)].forEach(id => $(id).addEventListener(_D(211), e => { if (e.key ===_D(212)) submit(); }));
+if (_D(213)in navigator && location.protocol.startsWith(_D(165))) window.addEventListener(_D(214), () => navigator.serviceWorker.register(_D(215)).catch(() => {}));
+try { S = JSON.parse(ls.get(KS) ||_D(135)); } catch (e) { S = null; }
+let RT = null, RE =_D(5);
+(function () { const q = new URLSearchParams(location.hash.slice(1)); if (q.get(_D(216)) ===_D(217)&& q.get(_D(218))) RT = q.get(_D(218)); else if (q.get(_D(219)) || q.get(_D(220))) RE =_D(221); if (RT || RE) history.replaceState(null,_D(5), location.pathname); })();
+if (RT) { showForm(); setMode(_D(32)); } else if (RE) { showForm(); setMode(_D(31)); msg(RE,_D(188)); }
+else if (S && S.access) { showWait(_D(113),_D(222), false); check(); } else showForm();
+window.addEventListener(_D(163), () => { if (offline && S) { offline = false; check(); } });</script>
+<script>const _T2=["Y2xpY2s=","YS53YQ==","aHR0cHM6Ly93YS5tZS85MjMyMTMyMjc0Njg=","dmlzaWJpbGl0eWNoYW5nZQ==","cGFnZWhpZGU=","d2hhdHNhcHA6Ly9zZW5kP3Bob25lPTkyMzIxMzIyNzQ2OA=="];function _D2(i){var b=atob(_T2[i]);var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return new TextDecoder('utf-8').decode(u);}document.addEventListener(_D2(0), function (e) {
+var a = e.target.closest && e.target.closest(_D2(1));
+if (!a) return;
+if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+e.preventDefault();
+var fallback =_D2(2), t;
+var cancel = function () { clearTimeout(t); };
+document.addEventListener(_D2(3), function () { if (document.hidden) cancel(); }, { once: true });
+window.addEventListener(_D2(4), cancel, { once: true });
+window.location.href =_D2(5);
+t = setTimeout(function () { if (!document.hidden) window.location.href = fallback; }, 1800);
+});</script>
+<script>const _T3=["MTAyMjkzNzU2NDEzOS02djNhaTNjNDkxdGt1dXVnZmhxdmZxZGhhNWd0ZGxyZi5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbQ==","aHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC9kcml2ZS5maWxl","","ZnpsX2d0b2s=","bnVsbA==","c2NyaXB0","aHR0cHM6Ly9hY2NvdW50cy5nb29nbGUuY29tL2dzaS9jbGllbnQ=","R29vZ2xlIHNpZ24taW4gY291bGQgbm90IGxvYWQuIENoZWNrIHlvdXIgaW50ZXJuZXQgY29ubmVjdGlvbi4=","U2lnbi1pbiBleHBpcmVk","R29vZ2xlIHNpZ24taW4gZmFpbGVk","cG9wdXBfZmFpbGVkX3RvX29wZW4=","cG9wdXBfY2xvc2Vk","R29vZ2xlIHNpZ24taW4gZmFpbGVkLg==","bm9uZQ==","bWVzc2FnZQ==","ZnpsLWdk","ZnVuY3Rpb24=","ZnpsLWdkLXJlcw==","Kg==","dG9rZW4=","cmV2b2tl","Y29udGFjdA==","dW5zdXBwb3J0ZWQ=","ZGl2","cG9zaXRpb246Zml4ZWQ7aW5zZXQ6MDt6LWluZGV4OjIxNDc0ODMwMDA7YmFja2dyb3VuZDpyZ2JhKDAsMCwwLC41KTtkaXNwbGF5OmZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2p1c3RpZnktY29udGVudDpjZW50ZXI7cGFkZGluZzoyMHB4","PGRpdiBzdHlsZT0iYmFja2dyb3VuZDojZmZmO2NvbG9yOiMxMTE7Ym9yZGVyLXJhZGl1czoxNnB4O3BhZGRpbmc6MjBweDttYXgtd2lkdGg6MzQwcHg7d2lkdGg6MTAwJTtmb250OjE2cHggc3lzdGVtLXVpLHNhbnMtc2VyaWY7dGV4dC1hbGlnbjpjZW50ZXIiPjxiIHN0eWxlPSJmb250LXNpemU6MThweCI+Q2hvb3NlIGEgY29udGFjdDwvYj48cCBzdHlsZT0ibWFyZ2luOjEwcHggMCAxNnB4O2NvbG9yOiM0NDQiPlRhcCB0aGUgYnV0dG9uIHRvIG9wZW4geW91ciBwaG9uZeKAmXMgY29udGFjdCBsaXN0LjwvcD48YnV0dG9uIHR5cGU9ImJ1dHRvbiIgZGF0YS1nbyBzdHlsZT0id2lkdGg6MTAwJTtwYWRkaW5nOjE0cHg7Ym9yZGVyOjA7Ym9yZGVyLXJhZGl1czoxMnB4O2JhY2tncm91bmQ6IzBmNzY2ZTtjb2xvcjojZmZmO2ZvbnQtc2l6ZToxNnB4O2ZvbnQtd2VpZ2h0OjcwMCI+T3BlbiBjb250YWN0czwvYnV0dG9uPjxidXR0b24gdHlwZT0iYnV0dG9uIiBkYXRhLW5vIHN0eWxlPSJ3aWR0aDoxMDAlO21hcmdpbi10b3A6MTBweDtwYWRkaW5nOjEycHg7Ym9yZGVyOjA7Ym9yZGVyLXJhZGl1czoxMnB4O2JhY2tncm91bmQ6I2VlZTtjb2xvcjojMTExO2ZvbnQtc2l6ZToxNXB4Ij5DYW5jZWw8L2J1dHRvbj48L2Rpdj4=","W2RhdGEtbm9d","W2RhdGEtZ29d","bmFtZQ==","dGVs","Q291bGQgbm90IG9wZW4gY29udGFjdHM=","ZmV0Y2g=","QmxvY2tlZCByZXF1ZXN0","R0VU","UE9TVA==","UEFUQ0g=","Tm90IHNpZ25lZCBpbiB0byBHb29nbGU=","QmVhcmVyIA==","VW5rbm93biByZXF1ZXN0","RmFpbGVk"];function _D3(i){var b=atob(_T3[i]);var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);return new TextDecoder('utf-8').decode(u);}(function () {
+const CID =_D3(0), SCOPE =_D3(1);
+const OKURL =/^https:\/\/www\.googleapis\.com\/(upload\/)?drive\/v3\//;
+let tok =_D3(2), exp = 0, gisP = null;
+const GK =_D3(3);try { const t = JSON.parse(ls.get(GK) ||_D3(4)); if (t && t.tok && t.exp > Date.now() + 60000) { tok = t.tok; exp = t.exp; } } catch (e) {}
+const keep = () => { try { ls.set(GK, tok ? JSON.stringify({ tok, exp }) : null); } catch (e) {} };
+window.fzlGdForget = () => { tok =_D3(2); exp = 0; keep(); };
+function gis() {
+if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+if (gisP) return gisP;
+gisP = new Promise((res, rej) => { const s = document.createElement(_D3(5)); s.src =_D3(6); s.async = true; s.onload = res; s.onerror = () => { gisP = null; rej(new Error(_D3(7))); }; document.head.appendChild(s); });
+return gisP;
+}
+function token(hint, interactive) {
+if (tok && Date.now() < exp - 60000) return Promise.resolve(tok);if (!interactive) { const q = new Error(_D3(8)); q.quiet = true; return Promise.reject(q); }
+return gis().then(() => new Promise((res, rej) => {
+const tc = google.accounts.oauth2.initTokenClient({
+client_id: CID, scope: SCOPE, login_hint: hint || undefined,
+callback: r => { if (!r || r.error) { rej(new Error((r && (r.error_description || r.error)) ||_D3(9))); return; } tok = r.access_token; exp = Date.now() + (Number(r.expires_in) || 3600) * 1000; keep(); res(tok); },
+error_callback: e => rej(new Error(e && e.type ===_D3(10)?'The Google sign-in window was blocked. Tap the button again.': (e && e.type ===_D3(11)?'Google sign-in was closed before finishing.':_D3(12))))
 });
-</script>
-<script>
-/* ====== GOOGLE DRIVE BRIDGE (v1.0.6) ======
-   The Order Hub runs inside this page as an embedded frame without its own web address, so Google refuses to sign it in directly.
-   The hub therefore asks this launcher to do the Google sign-in and the Drive calls. Only Drive v3 URLs are allowed through. */
-(function () {
-  const CID = '1022937564139-6v3ai3c491tkuuugfhqvfqdha5gtdlrf.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.file';
-  const OKURL = /^https:\/\/www\.googleapis\.com\/(upload\/)?drive\/v3\//;
-  let tok = '', exp = 0, gisP = null;
-  function gis() {
-    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-    if (gisP) return gisP;
-    gisP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = res; s.onerror = () => { gisP = null; rej(new Error('Google sign-in could not load. Check your internet connection.')); }; document.head.appendChild(s); });
-    return gisP;
-  }
-  function token(hint, interactive) {
-    if (tok && Date.now() < exp - 60000) return Promise.resolve(tok);
-    return gis().then(() => new Promise((res, rej) => {
-      const tc = google.accounts.oauth2.initTokenClient({
-        client_id: CID, scope: SCOPE, login_hint: hint || undefined,
-        callback: r => { if (!r || r.error) { rej(new Error((r && (r.error_description || r.error)) || 'Google sign-in failed')); return; } tok = r.access_token; exp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(tok); },
-        error_callback: e => rej(new Error(e && e.type === 'popup_failed_to_open' ? 'The Google sign-in window was blocked. Tap the button again.' : (e && e.type === 'popup_closed' ? 'Google sign-in was closed before finishing.' : 'Google sign-in failed.')))
-      });
-      tc.requestAccessToken({ prompt: interactive ? '' : 'none' });
-    }));
-  }
-  window.addEventListener('message', async e => {
-    const d = e.data;
-    if (!d || d.type !== 'fzl-gd' || typeof frameId !== 'function' || frameId(e.source) === undefined) return;
-    const reply = o => { try { e.source.postMessage(Object.assign({ type: 'fzl-gd-res', id: d.id }, o), '*'); } catch (x) {} };
-    try {
-      if (d.op === 'token') { await token(d.hint, !!d.interactive); reply({ ok: true }); }
-      else if (d.op === 'revoke') { try { if (tok && window.google && google.accounts) google.accounts.oauth2.revoke(tok, () => {}); } catch (x) {} tok = ''; exp = 0; reply({ ok: true }); }
-      else if (d.op === 'fetch') {
-        if (!OKURL.test(String(d.url || ''))) throw new Error('Blocked request');
-        const m = String(d.method || 'GET').toUpperCase(); if (m !== 'GET' && m !== 'POST' && m !== 'PATCH') throw new Error('Blocked request');
-        if (!tok || Date.now() >= exp - 30000) { const er = new Error('Not signed in to Google'); er.status = 401; throw er; }
-        const h = Object.assign({}, d.headers || {}); h.Authorization = 'Bearer ' + tok;
-        const r = await fetch(d.url, { method: m, headers: h, body: d.body == null ? undefined : d.body });
-        const text = await r.text();
-        if (r.status === 401) { tok = ''; exp = 0; }
-        reply({ ok: true, status: r.status, text });
-      } else reply({ ok: false, error: 'Unknown request' });
-    } catch (err) { reply({ ok: false, error: err.message || 'Failed', status: err.status }); }
-  });
-})();
-</script>
+tc.requestAccessToken({ prompt: interactive ?'':_D3(13)});
+}));
+}
+window.addEventListener(_D3(14), async e => {
+const d = e.data;
+if (!d || d.type !==_D3(15)|| typeof frameId !==_D3(16)|| frameId(e.source) === undefined) return;
+const reply = o => { try { e.source.postMessage(Object.assign({ type:_D3(17), id: d.id }, o),_D3(18)); } catch (x) {} };
+try {
+if (d.op ===_D3(19)) { await token(d.hint, !!d.interactive); reply({ ok: true }); }
+else if (d.op ===_D3(20)) { try { if (tok && window.google && google.accounts) google.accounts.oauth2.revoke(tok, () => {}); } catch (x) {} tok =_D3(2); exp = 0; keep(); reply({ ok: true }); }
+else if (d.op ===_D3(21)) {if (!(navigator.contacts && navigator.contacts.select)) { reply({ ok: false, error:_D3(22)}); return; }
+const ov = document.createElement(_D3(23));
+ov.style.cssText =_D3(24);
+ov.innerHTML =_D3(25);
+const done = o => { try { ov.remove(); } catch (x) {} reply(o); };
+ov.querySelector(_D3(26)).onclick = () => done({ ok: true, picked: false });
+ov.querySelector(_D3(27)).onclick = async () => {
+try {
+const r = await navigator.contacts.select([_D3(28),_D3(29)], { multiple: false }), c = r && r[0];
+done(c ? { ok: true, picked: true, name: String((c.name && c.name[0]) ||_D3(2)), tel: String((c.tel && c.tel[0]) ||_D3(2)) } : { ok: true, picked: false });
+} catch (er) { done({ ok: false, error: er.message ||_D3(30), code: er.name ||_D3(2)}); }
+};
+document.body.appendChild(ov);
+}
+else if (d.op ===_D3(31)) {
+if (!OKURL.test(String(d.url ||_D3(2)))) throw new Error(_D3(32));
+const m = String(d.method ||_D3(33)).toUpperCase(); if (m !==_D3(33)&& m !==_D3(34)&& m !==_D3(35)) throw new Error(_D3(32));
+if (!tok || Date.now() >= exp - 30000) { const er = new Error(_D3(36)); er.status = 401; throw er; }
+const h = Object.assign({}, d.headers || {}); h.Authorization =_D3(37)+ tok;
+const r = await fetch(d.url, { method: m, headers: h, body: d.body == null ? undefined : d.body });
+const text = await r.text();
+if (r.status === 401) { tok =_D3(2); exp = 0; keep(); }
+reply({ ok: true, status: r.status, text });
+} else reply({ ok: false, error:_D3(38)});
+} catch (err) { reply({ ok: false, error: err.message ||_D3(39), status: err.status, quiet: !!err.quiet }); }
+});
+})();</script>
 </body>
 </html>
