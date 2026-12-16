@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Fazlani-System · Tools</title>
+<title>Fazlani-System · Tools v1.1.1</title>
 <style>
   :root { --em: #0f5c47; --ink: #05211a; --gold: #e3b84f; --gold2: #f6dc8d; --txt: #eaf5f0; --mut: #9bbdb0; --glass: rgba(255,255,255,.07); --line: rgba(255,255,255,.14); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -564,5 +564,86 @@ reply({ ok: true, status: r.status, text });
 } catch (err) { reply({ ok: false, error: err.message ||_D3(39), status: err.status, quiet: !!err.quiet }); }
 });
 })();</script>
+
+<script>
+/* ===== Fazlani Business Addon v1.1.0 (plans, expiry, lifetime, notices, store, referral, support, theme, force update) ===== */
+(() => {
+const VER = '1.1.1', KC = 'fzx_meta', KP = 'fzx_prefs', KS2 = 'fzx_seen';
+const g = id => document.getElementById(id);
+const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+let M = null, ALL = [], P = { theme: 'dark', lang: 'en' }, loading = false;
+try { P = Object.assign(P, JSON.parse(localStorage.getItem(KP) || '{}')); } catch (e) {}
+const TX = {
+  en: { left: d => d + ' day' + (d == 1 ? '' : 's') + ' left', today: 'Expires today', life: '♾ Lifetime member', trial: 'Free trial', renew: 'Renew now', expT: 'Your access has expired', expB: 'Please renew to continue using your tools.', news: 'News & updates', store: 'More tools for you', unlock: 'Request unlock', sent: 'Request sent. We will contact you.', help: '💬 Help / Request a feature', ref: 'Invite a friend', refB: 'Share your code. When your friend joins, you both get +30 days.', share: 'Share on WhatsApp', have: 'Have a friend\'s code?', apply: 'Apply', send: 'Send', msg: 'Write your message…', prob: 'Problem', feat: 'New feature', oth: 'Other', upT: 'Update required', upB: 'A newer version is available. Tap update to continue.', upBtn: 'Update now', check: 'Check again', out: 'Sign out', set: 'Settings', th: 'Theme', dk: 'Dark', lt: 'Light', lg: 'Language', month: '/ month', ok: 'Applied! +30 days added.', bad: 'Code not valid.', used: 'You already used a code.' },
+  ur: { left: d => d + ' din baqi', today: 'Aaj expire hoga', life: '♾ Lifetime member', trial: 'Free trial', renew: 'Abhi renew karein', expT: 'Aap ka access khatam ho gaya', expB: 'Tools dobara istemal karne ke liye renew karein.', news: 'Khabrein aur updates', store: 'Aap ke liye aur tools', unlock: 'Unlock ki request', sent: 'Request bhej di gayi. Hum rabta karenge.', help: '💬 Madad / Naya feature maangein', ref: 'Dost ko invite karein', refB: 'Apna code share karein. Dost join kare to dono ko +30 din milenge.', share: 'WhatsApp par share karein', have: 'Kisi dost ka code hai?', apply: 'Lagayen', send: 'Bhejein', msg: 'Apna paigham likhein…', prob: 'Masla', feat: 'Naya feature', oth: 'Dusra', upT: 'Update zaroori hai', upB: 'Naya version aa gaya hai. Update dabayein.', upBtn: 'Update karein', check: 'Dobara check', out: 'Sign out', set: 'Settings', th: 'Theme', dk: 'Dark', lt: 'Light', lg: 'Zubaan', month: '/ mahina', ok: 'Lag gaya! +30 din add hue.', bad: 'Code sahi nahi.', used: 'Aap code pehle laga chuke hain.' }
+};
+const t = k => (TX[P.lang] && TX[P.lang][k]) || TX.en[k];
+const css = E('style'); css.textContent = `
+.fzx{display:grid;gap:14px;margin:0 0 22px}.fzx .bx{padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--line)}
+.fzx .bx h4{font-size:14px;color:var(--gold2);margin-bottom:8px}.fzx .bx p{font-size:13px;line-height:1.6;color:var(--mut)}.fzx .bx b{color:var(--txt)}
+.fzx .st{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:14px}.fzx .st.warn{border-color:#ffc45566;background:#ffc45518}.fzx .st.life{border-color:#e3b84f88;background:#e3b84f18}
+.fzx .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fzx .store{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.fzx .store:first-of-type{border-top:0}.fzx .store div{flex:1;font-size:13.5px;font-weight:700}.fzx .store small{display:block;color:var(--mut);font-weight:600}
+.fzx textarea,.fzx select,.fzx input{width:100%;padding:11px 12px;border-radius:11px;background:rgba(0,0,0,.28);color:var(--txt);border:1.5px solid var(--line);font:inherit;font-size:14px;margin-top:8px}
+#fzxOv{position:fixed;inset:0;z-index:500;background:var(--ink);display:grid;place-items:center;padding:24px;text-align:center}#fzxOv .c{max-width:380px}#fzxOv .big{font-size:56px;margin-bottom:10px}#fzxOv h2{margin-bottom:8px}#fzxOv p{color:var(--mut);line-height:1.7;margin-bottom:16px}#fzxOv .acts{justify-content:center;display:flex;gap:10px;flex-wrap:wrap}
+#fzxSh{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}#fzxSh .c{width:100%;max-width:400px;padding:20px;border-radius:20px;background:var(--ink);border:1px solid var(--line)}
+html.light{--ink:#f3f7f5;--txt:#0c2a21;--mut:#4d6b60;--glass:rgba(0,0,0,.05);--line:rgba(0,0,0,.14)}html.light .bg{display:none}html.light body{background:var(--ink)}html.light .top{background:rgba(243,247,245,.9)}html.light .tcard,html.light .card,html.light .fzx .bx{background:#fff}html.light input,html.light .fzx textarea,html.light .fzx select{color:#0c2a21;background:#fff}html.light .menu{background:#fff}`;
+document.head.appendChild(css);
+function applyTheme() { document.documentElement.classList.toggle('light', P.theme === 'light'); }
+function saveP() { try { localStorage.setItem(KP, JSON.stringify(P)); } catch (e) {} applyTheme(); }
+applyTheme();
+const stOf = () => { if (!M) return null; if (M.lifetime) return { k: 'life' }; if (!M.expires_at) return { k: 'open' }; const d = Math.ceil((new Date(M.expires_at) - Date.now()) / 864e5); return d < 0 ? { k: 'exp', d } : { k: 'ok', d }; };
+const waNum = () => String((M && M.settings && M.settings.wa) || '923213227468').replace(/\D/g, '');
+const wa = txt => 'https://wa.me/' + waNum() + '?text=' + encodeURIComponent(txt);
+const who = () => (typeof S !== 'undefined' && S && S.email) || '';
+const cmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); } return 0; };
+function btnP(txt, cls, fn) { const b = E('button', 'pill ' + (cls || ''), txt); b.type = 'button'; b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { toast(e.message); } b.disabled = false; }; return b; }
+function sheet(title, build) { const o = E('div'); o.id = 'fzxSh'; const c = E('div', 'c fzx'); c.appendChild(Object.assign(E('h4', '', title), { style: 'color:var(--gold2);font-size:16px' })); build(c, () => o.remove()); o.appendChild(c); o.onclick = e => { if (e.target === o) o.remove(); }; document.body.appendChild(o); }
+function overlay(icon, title, body, acts) { let o = g('fzxOv'); if (!o) { o = E('div'); o.id = 'fzxOv'; document.body.appendChild(o); } o.textContent = ''; const c = E('div', 'c'); c.append(E('div', 'big', icon), E('h2', '', title), E('p', '', body)); const a = E('div', 'acts'); acts.forEach(x => a.appendChild(x)); c.appendChild(a); o.appendChild(c); }
+function clearOv() { const o = g('fzxOv'); if (o) o.remove(); }
+function gate() {
+  if (!M || !who()) return false;
+  const min = M.settings && M.settings.min_version;
+  if (min && cmp(VER, min) < 0) { overlay('⬆️', t('upT'), t('upB'), [btnP(t('upBtn'), 'gold', async () => { try { (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) {} location.reload(); }), btnP(t('out'), '', () => signOut())]); return true; }
+  const s = stOf();
+  if (s && s.k === 'exp') { const rm = (M.settings && M.settings.renew_msg) || t('expB'); overlay('⏰', t('expT'), rm, [Object.assign(E('a', 'pill gold', '💬 ' + t('renew')), { href: wa('Assalam o Alaikum, mera ' + who() + ' ka access expire ho gaya hai. Renew karna hai.'), target: '_blank', rel: 'noopener' }), btnP(t('check'), '', async () => { await load(true); const z = stOf(); if (!z || z.k !== 'exp') { clearOv(); check(); } }), btnP(t('out'), '', () => signOut())]); return true; }
+  clearOv(); return false;
+}
+async function load(force) {
+  if (loading || typeof S === 'undefined' || !S) return; loading = true;
+  try { M = await rpc('my_meta'); try { localStorage.setItem(KC, JSON.stringify({ e: S.email, m: M })); } catch (e) {} }
+  catch (e) { if (!M) { try { const c = JSON.parse(localStorage.getItem(KC) || 'null'); if (c && c.e === S.email) M = c.m; } catch (x) {} } }
+  try { const l = await rpc('my_tools', { p_device: device() }, 8000); ALL = (l || []).filter(x => !x.allowed); } catch (e) {}
+  loading = false; if (gate() && force) return; decorate();
+}
+function decorate() {
+  const old = g('fzx'); if (old) old.remove(); const grid = g('grid'), dash = g('dash'); if (!M || !grid || !dash || dash.hidden) return;
+  document.querySelectorAll('#dash .top .logo').forEach(l => { if (l.lastChild && l.lastChild.nodeType === 3) l.lastChild.textContent = ' ' + (M.brand || 'Fazlani-System'); });
+  const root = E('div', 'fzx'); root.id = 'fzx'; const s = stOf();
+  if (s && (s.k === 'life' || s.k === 'ok' && s.d <= 7 || s.k === 'ok' && /trial/i.test(M.plan))) {
+    const b = E('div', 'bx st ' + (s.k === 'life' ? 'life' : s.d <= 7 ? 'warn' : '')); b.appendChild(E('span', '', s.k === 'life' ? t('life') : (/trial/i.test(M.plan) ? '🎁 ' + t('trial') + ' · ' : '⏳ ') + (s.d === 0 ? t('today') : t('left')(s.d))));
+    if (s.k !== 'life') b.appendChild(Object.assign(E('a', 'pill gold', t('renew')), { href: wa('Assalam o Alaikum, ' + who() + ' ka access renew karna hai.'), target: '_blank', rel: 'noopener' })); root.appendChild(b);
+  }
+  const seen = (localStorage.getItem(KS2) || '').split(',');
+  const nots = (M.notices || []).filter(n => !seen.includes(String(n.id))).slice(0, 3);
+  if (nots.length) { const b = E('div', 'bx'); b.appendChild(E('h4', '', '🔔 ' + t('news'))); nots.forEach(n => { const p = E('p'); p.append(E('b', '', (n.kind === 'update' ? '🆕 ' : '📢 ') + n.title), document.createTextNode(n.body ? ' — ' + n.body : '')); b.appendChild(p); }); b.appendChild(btnP('✓ OK', '', () => { localStorage.setItem(KS2, (M.notices || []).map(n => n.id).join(',')); decorate(); })); root.appendChild(b); }
+  if (ALL.length) { const pr = (M.settings && M.settings.toolprices) || {}, b = E('div', 'bx'); b.appendChild(E('h4', '', '🛒 ' + t('store')));
+    ALL.forEach(x => { const r = E('div', 'store'), d = E('div'); d.append((x.icon || '🧰') + ' ' + x.name); if (pr[x.id]) d.appendChild(E('small', '', 'Rs ' + pr[x.id] + ' ' + t('month'))); r.append(d, btnP(t('unlock'), 'gold', async () => { await rpc('my_request', { p_kind: 'unlock', p_tool: x.name, p_body: '' }); toast(t('sent')); })); b.appendChild(r); }); root.appendChild(b); }
+  if (M.ref_code) { const b = E('div', 'bx'); b.appendChild(E('h4', '', '🎁 ' + t('ref'))); b.appendChild(E('p', '', t('refB'))); b.appendChild(E('p', '', '')).append('Code: ', E('b', '', M.ref_code));
+    const a = E('div', 'acts'); a.appendChild(Object.assign(E('a', 'pill gold', '💬 ' + t('share')), { href: 'https://wa.me/?text=' + encodeURIComponent('Fazlani Tools use karein. Signup par mera code lagayen: ' + M.ref_code + ' (dono ko +30 din)'), target: '_blank', rel: 'noopener' }));
+    if (!M.referred) a.appendChild(btnP(t('have'), '', () => sheet(t('have'), (c, close) => { const i = E('input'); i.placeholder = 'ABC123'; i.style.textTransform = 'uppercase'; c.append(i, Object.assign(btnP(t('apply'), 'gold', async () => { const r = await rpc('my_apply_ref', { p_code: i.value }); toast(r === 'ok' ? t('ok') : r === 'already' ? t('used') : t('bad')); close(); if (r === 'ok') load(); }), { style: 'margin-top:10px' })); }))); b.appendChild(a); root.appendChild(b); }
+  grid.parentNode.insertBefore(root, grid);
+  const top = document.querySelector('#dash .top'), out = g('out2');
+  if (top && out && !g('fzxSet')) { const h = btnP('💬', '', helpSheet); h.title = t('help'); h.id = 'fzxHelp'; const st = btnP('⚙', '', setSheet); st.id = 'fzxSet'; top.insertBefore(h, out); top.insertBefore(st, out); }
+}
+function helpSheet() { sheet(t('help'), (c, close) => { const k = E('select'); [['support', t('prob')], ['feature', t('feat')], ['other', t('oth')]].forEach(([v, l]) => k.appendChild(Object.assign(E('option'), { value: v, textContent: l }))); const ta = E('textarea'); ta.placeholder = t('msg'); ta.rows = 4; c.append(k, ta, Object.assign(btnP(t('send'), 'gold', async () => { if (!ta.value.trim()) return; await rpc('my_request', { p_kind: k.value, p_tool: null, p_body: ta.value.trim() }); toast(t('sent')); close(); }), { style: 'margin-top:10px' })); }); }
+function setSheet() { sheet('⚙ ' + t('set'), (c, close) => { const row = (lbl, opts) => { const d = E('div', 'acts'); d.appendChild(E('b', '', lbl)); opts.forEach(([l, on, fn]) => { const b = btnP(l, on ? 'gold' : '', () => { fn(); saveP(); close(); decorate(); renderDash(); }); d.appendChild(b); }); c.appendChild(d); }; row(t('th'), [[t('dk'), P.theme === 'dark', () => P.theme = 'dark'], [t('lt'), P.theme === 'light', () => P.theme = 'light']]); row(t('lg'), [['English', P.lang === 'en', () => P.lang = 'en'], ['Roman Urdu', P.lang === 'ur', () => P.lang = 'ur']]); }); }
+/* hooks into the launcher */
+const _rd = renderDash; renderDash = function () { _rd.apply(this, arguments); if (M) decorate(); else load(); };
+const _ot = openTool; openTool = async function (id) { const s = stOf(); if (s && s.k === 'exp') { gate(); return; } const x = (typeof tools !== 'undefined' ? tools : []).find(z => z.id === id); try { rpc('my_event', { p_tool: x ? x.name : String(id), p_ev: 'open' }).catch(() => {}); } catch (e) {} return _ot.apply(this, arguments); };
+const _sw = showWait; showWait = function () { _sw.apply(this, arguments); if (typeof S !== 'undefined' && S) load(true); };
+setInterval(() => { if (typeof S !== 'undefined' && S && !document.hidden) load(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && typeof S !== 'undefined' && S) { if (M) gate(); load(); } });
+})();
+</script>
 </body>
 </html>
