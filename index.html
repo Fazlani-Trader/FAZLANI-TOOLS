@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Fazlani-System · Tools v1.1.1</title>
+<title>Fazlani-System · Tools v1.1.2</title>
 <style>
   :root { --em: #0f5c47; --ink: #05211a; --gold: #e3b84f; --gold2: #f6dc8d; --txt: #eaf5f0; --mut: #9bbdb0; --glass: rgba(255,255,255,.07); --line: rgba(255,255,255,.14); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -189,7 +189,7 @@ $(_D(48)).setAttribute(_D(49), up || rc ?'new-password':_D(50));
 function renderDash() {
 const first = (name || (S ? S.email.split(_D(51))[0] :_D(5))).split(_D(52))[0];
 $(_D(53)).textContent =_D(5); $(_D(53)).append(_D(54), Object.assign(el(_D(55)), { textContent: first }));
-$(_D(56)).textContent = (offline ?'📴 Offline · ':_D(5)) + (S ? S.email :_D(5)) + (syncTxt ?_D(57)+ syncTxt :_D(5));
+$(_D(56)).textContent = (offline ?'📴 Offline · ':_D(5)) + (S ? S.email :_D(5)) + (syncTxt ?_D(57)+ syncTxt :_D(5)) + ' · ' + document.title.split(' ').pop();
 const g = $(_D(58)); g.textContent =_D(5);
 tools.forEach((t, i) => {
 const ok = t.allowed && t.version, c = el(_D(59),_D(60)+ (t.allowed ?'':_D(61))); c.style.animationDelay = i * 70 +_D(62);
@@ -208,7 +208,7 @@ if (!tools.some(t => t.allowed)) $(_D(78)).appendChild(el(_D(66),_D(79),_D(80)))
 }
 function renderBar() {
 const b = $(_D(81)); b.textContent =_D(5); const t = tools.find(x => x.id === cur); if (!t) return;
-if (tools.length > 1) { const back = el(_D(59),_D(82),_D(83)); back.onclick = () => { cur = null; typing = false; renderDash(); view(_D(19)); applyKb(); }; b.appendChild(back); }
+{ const back = el(_D(59),_D(82),_D(83)); back.onclick = () => { cur = null; typing = false; renderDash(); view(_D(19)); applyKb(); }; b.appendChild(back); }
 const sw = el(_D(66),_D(84)), cb = el(_D(59),_D(82), t.icon +_D(52)+ t.name +_D(85)), menu = el(_D(66),_D(86)); menu.hidden = true;
 tools.forEach(x => { const m = el(_D(59), x.id === cur ?'on':_D(5), (x.allowed ? x.icon :_D(65)) +_D(87)+ x.name); m.disabled = !x.allowed || !x.version; m.onclick = () => { menu.hidden = true; if (x.id !== cur) openTool(x.id); }; menu.appendChild(m); });
 cb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; }; sw.append(cb, menu); b.appendChild(sw);
@@ -261,7 +261,8 @@ finally { busy = false; }
 function start() {
 clearInterval(timer); if (!poll) poll = setInterval(recheck, 3 * 60 * 1000); if (!syncTimer) syncTimer = setInterval(sync, 10000); if (!hbTimer) hbTimer = setInterval(hb, 20000);
 const ok = tools.filter(t => t.allowed && t.version);
-if (tools.length === 1 && ok.length === 1) { openTool(ok[0].id); const n = newOther()[0]; if (n) toast(_D(116)+ (n.edit_ts ? nm(n.edit_device, n.edit_label) +' edited ': nm(n.device, n.label) +_D(117)) + (n.tool_name ||_D(118)) +_D(57)+ when(n.edit_ts || n.ts)); } else { renderDash(); view(_D(19)); }
+renderDash(); view(_D(19));
+if (tools.length === 1 && ok.length === 1) { const n = newOther()[0]; if (n) toast(_D(116)+ (n.edit_ts ? nm(n.edit_device, n.edit_label) +' edited ': nm(n.device, n.label) +_D(117)) + (n.tool_name ||_D(118)) +_D(57)+ when(n.edit_ts || n.ts)); }
 pickupShare();
 }
 async function recheck() {
@@ -568,7 +569,7 @@ reply({ ok: true, status: r.status, text });
 <script>
 /* ===== Fazlani Business Addon v1.1.0 (plans, expiry, lifetime, notices, store, referral, support, theme, force update) ===== */
 (() => {
-const VER = '1.1.1', KC = 'fzx_meta', KP = 'fzx_prefs', KS2 = 'fzx_seen';
+const VER = '1.1.2', KC = 'fzx_meta', KP = 'fzx_prefs', KS2 = 'fzx_seen';
 const g = id => document.getElementById(id);
 const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 let M = null, ALL = [], P = { theme: 'dark', lang: 'en' }, loading = false;
