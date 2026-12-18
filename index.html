@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Fazlani-System · Tools v1.1.2</title>
+<title>Fazlani-System · Tools v1.1.3</title>
 <style>
   :root { --em: #0f5c47; --ink: #05211a; --gold: #e3b84f; --gold2: #f6dc8d; --txt: #eaf5f0; --mut: #9bbdb0; --glass: rgba(255,255,255,.07); --line: rgba(255,255,255,.14); }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -442,14 +442,36 @@ for (const m of (meta.files || [])) { const r = await c.match(new URL(m.key, bas
 await caches.delete(_D(179));
 if (location.search.indexOf(_D(182)) > -1) history.replaceState(null,_D(5), location.pathname + location.hash);
 if (!files.length && !(meta.text ||_D(5)).trim()) return;
-const hub = tools.find(t => t.allowed && t.version &&/order/i.test(t.name));
-if (!hub) { toast(_D(183)); return; }
-pendingShare = { tool: hub.id, files, text: meta.text ||_D(5)};
-toast(_D(184)+ hub.name);
-if (cur !== hub.id) openTool(hub.id);
-deliverShare();
-setTimeout(() => { if (pendingShare && !hubReady[hub.id]) toast(_D(185)); }, 20000);
+chooseShareTarget(files, meta.text ||_D(5));
 } catch (e) {}
+}
+/* A file shared from WhatsApp (or any app) no longer goes straight to Order Hub: the user is asked which tool should receive it. */
+function startShare(t, files, text) {
+pendingShare = { tool: t.id, files: files, text: text ||_D(5)};
+toast('📥 Shared item received · opening ' + t.name);
+if (cur !== t.id) openTool(t.id);
+deliverShare();
+setTimeout(() => { if (pendingShare && !hubReady[t.id]) toast(t.name + ' could not take the shared item. Please update it to the latest version.'); }, 20000);
+}
+function chooseShareTarget(files, text) {
+const ok = tools.filter(t => t.allowed && t.version);
+if (!ok.length) { toast('No tool is available to receive the shared item.'); return; }
+if (ok.length === 1) { startShare(ok[0], files, text); return; }
+const old = document.getElementById('shareChoose'); if (old) old.remove();
+const ov = el('div'); ov.id = 'shareChoose'; ov.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto';
+const c = el('div', 'card'); c.style.maxHeight = '100%'; c.style.overflow = 'auto';
+c.appendChild(el('h2', '', 'Share to which tool?'));
+const names = files.map(f => f.name), what = files.length ? (files.length === 1 ? names[0] : files.length + ' files: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? '…' : '')) : ((text || '').trim().slice(0, 80) + ((text || '').trim().length > 80 ? '…' : ''));
+const sub = el('p', 'sub', what); sub.style.wordBreak = 'break-word'; c.appendChild(sub);
+ok.forEach(t => {
+const b = el('button', 'pill', (t.icon || '🧰') + '  ' + t.name); b.type = 'button';
+b.style.cssText = 'display:block;width:100%;text-align:left;margin-top:10px;padding:13px 16px;font-size:15px';
+b.onclick = () => { ov.remove(); startShare(t, files, text); };
+c.appendChild(b);
+});
+const x = el('button', 'lnk', 'Cancel'); x.type = 'button'; x.style.cssText = 'display:block;margin:18px auto 0';
+x.onclick = () => ov.remove(); c.appendChild(x);
+ov.appendChild(c); document.body.appendChild(ov);
 }
 async function submit() {
 if (busy) return;
@@ -569,7 +591,7 @@ reply({ ok: true, status: r.status, text });
 <script>
 /* ===== Fazlani Business Addon v1.1.0 (plans, expiry, lifetime, notices, store, referral, support, theme, force update) ===== */
 (() => {
-const VER = '1.1.2', KC = 'fzx_meta', KP = 'fzx_prefs', KS2 = 'fzx_seen';
+const VER = '1.1.3', KC = 'fzx_meta', KP = 'fzx_prefs', KS2 = 'fzx_seen';
 const g = id => document.getElementById(id);
 const E = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 let M = null, ALL = [], P = { theme: 'dark', lang: 'en' }, loading = false;
