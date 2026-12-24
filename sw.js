@@ -1,11 +1,11 @@
 /* Fazlani-System launcher service worker.
    Saves the launcher so it opens without internet. Supabase calls and tool files are never touched here. */
-const CACHE = 'fz-launcher-v7';
+const CACHE = 'fz-launcher-v8';
 const SHARE_CACHE = 'fzl-share';   /* holds a file/text shared from WhatsApp until the launcher hands it to Order Hub */
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 const OFFLINE_PAGE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>' +
-  '<body style="font-family:system-ui;background:#05211a;color:#eaf5f0;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px">' +
-  '<div><h2>You are offline</h2><p style="color:#9bbdb0;line-height:1.6">Open this app once with internet to enable offline mode, then try again.</p></div>';
+  '<body style="font-family:system-ui;background:#0a1a3a;color:#ffffff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px">' +
+  '<div><h2>You are offline</h2><p style="color:#b9c6e4;line-height:1.6">Open this app once with internet to enable offline mode, then try again.</p></div>';
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
